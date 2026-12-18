@@ -145,6 +145,12 @@ pnpm test
 
 ## 14. Change Log
 
+### [18 December 2026] Compact Analyse button animation
+- What changed: Removed the full-screen snip overlay and deleted `analysing-slip.tsx`. The Analyse button now changes to "Analysing" with the Lucide scissors rocking open and closed every 260ms, keeps a fixed minimum width so the layout does not jump, and navigates after at least 1.2 seconds.
+- Files touched: `apps/web/components/analyse-button.tsx`, `apps/web/components/analysing-slip.tsx` (deleted).
+- Verified: typecheck and lint pass.
+- Approved by owner: yes
+
 ### [18 December 2026] Quotas off and analysis animation
 - What changed: Daily analysis and guest limits are only enforced when `ENFORCE_QUOTAS=true`. Usage is still written to the ledger. The Analyse button now shows a full-screen "snip" animation: a ticket with five leg rows, a dashed Sense Blue cut line with scissors moving down row by row, rows turning dashed and struck through, kept/cut counters and rotating messages. It stays visible for at least 1.5 seconds.
 - Files touched: `apps/web/lib/flags.ts`, `apps/web/app/api/v1/slips/[id]/analyze/route.ts`, `apps/web/components/{analysing-slip,analyse-button}.tsx`, `.env.example`.

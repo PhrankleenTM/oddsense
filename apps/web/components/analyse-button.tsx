@@ -1,19 +1,30 @@
 "use client";
 
-import { AnalysingSlip } from "./analysing-slip";
 import { Scissors } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export function AnalyseButton({ slipId }: { slipId: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [snip, setSnip] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!busy) return;
+    const timer = setInterval(() => setSnip((s) => !s), 260);
+    return () => {
+      clearInterval(timer);
+      setSnip(false);
+    };
+  }, [busy]);
 
   async function run() {
     const startedAt = Date.now();
     setBusy(true);
     setError(null);
+    let analysisId: string | null = null;
+
     try {
       const res = await fetch(`/api/v1/slips/${slipId}/analyze`, {
         method: "POST",
@@ -25,12 +36,15 @@ export function AnalyseButton({ slipId }: { slipId: string }) {
         setError(json?.error?.message ?? "Could not analyse this slip.");
         return;
       }
-      router.push(`/app/analyses/${json.data.analysisId}`);
-      router.refresh();
+      analysisId = json.data.analysisId;
     } finally {
       const elapsed = Date.now() - startedAt;
-      if (elapsed < 1500) await new Promise((resolve) => setTimeout(resolve, 1500 - elapsed));
+      if (elapsed < 1200) await new Promise((resolve) => setTimeout(resolve, 1200 - elapsed));
       setBusy(false);
+      if (analysisId) {
+        router.push(`/app/analyses/${analysisId}`);
+        router.refresh();
+      }
     }
   }
 
@@ -40,17 +54,22 @@ export function AnalyseButton({ slipId }: { slipId: string }) {
         type="button"
         onClick={() => void run()}
         disabled={busy}
-        className="flex h-11 items-center gap-2 rounded-sm bg-primary px-4 text-sm font-semibold text-primary-fg transition-colors hover:bg-primary-hover disabled:opacity-60"
+        aria-live="polite"
+        className="flex h-11 min-w-[132px] items-center justify-center gap-2 rounded-sm bg-primary px-4 text-sm font-semibold text-primary-fg transition-colors hover:bg-primary-hover disabled:opacity-70"
       >
-        <Scissors size={16} strokeWidth={1.75} aria-hidden />
+        <Scissors
+          size={16}
+          strokeWidth={1.75}
+          aria-hidden
+          className="origin-center"
+          style={{
+            transform: snip ? "rotate(-18deg) scale(0.95)" : "rotate(12deg) scale(1.05)",
+            transition: "transform 240ms ease-in-out",
+          }}
+        />
         {busy ? "Analysing" : "Analyse"}
       </button>
       {error && <p role="alert" className="max-w-[220px] text-right text-xs text-cut">{error}</p>}
-      {busy && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-4 backdrop-blur-sm">
-          <AnalysingSlip />
-        </div>
-      )}
     </div>
   );
 }
