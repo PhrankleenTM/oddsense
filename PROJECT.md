@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: M3 part 2 with the free ESPN provider: fixture search and manual match verified live (Arsenal search returned 2 upcoming games; a slip leg was matched and the fixture, teams and alias were stored). M7 core optimizer is also done.
-- Currently working on: automatic matching on import and league sync. Football data now uses ESPN for free (no key), with API-Football only if a key is ever added. Dev server is running on http://localhost:3000.
+- Last completed step: M6 part 1: the analysis pipeline, analyze and read endpoints, and the results screen with the cut slider. Verified live: a Sportybet slip analysed to 3 analysable legs (48.4% joint chance at 2.07 odds) and the results page rendered.
+- Currently working on: real team ratings (needs a results sync), SSE progress and Inngest are deferred. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -144,6 +144,13 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] M6 part 1: analysis pipeline and results screen
+- What changed: `runAnalysis` loads a slip, derives per-leg probabilities, writes `leg_analyses` and progress events, and completes the analysis row with joint probability, total odds and expected legs lost. Without team ratings it uses the bookmaker's implied price (1 / odds) with grade C and a THIN_DATA flag, which the PRD allows as the market-implied fallback. Added `POST /api/v1/slips/:id/analyze` (ownership, age, cool off, daily quota, guest limit, 30 minute reuse) and `GET /api/v1/analyses/:id`. Added the results view with summary card, verdict chips, probability meters, grade badges and a live cut slider over precomputed frontiers for all three modes. The slip review page now has a working Analyse button.
+- Files touched: `apps/web/lib/analysis.ts`, `apps/web/app/api/v1/slips/[id]/analyze/route.ts`, `apps/web/app/api/v1/analyses/[id]/route.ts`, `apps/web/app/app/analyses/[id]/page.tsx`, `apps/web/components/{results-view,verdict,analyse-button}.tsx`, `apps/web/app/app/slips/[id]/page.tsx`, `apps/web/package.json`.
+- Verified: live analysis of a Sportybet slip produced 3 analysable legs, joint probability 0.4837 at 2.067 odds, and the results page returned 200. Typecheck, lint and all tests pass.
+- Not done yet: SSE progress stream, Inngest durable pipeline, prediction logging, and real team ratings.
+- Approved by owner: yes
 
 ### [18 December 2026] M3 part 2: free ESPN provider
 - What changed: Added `EspnProvider` (no key) implementing the shared `FootballProvider` interface: fixtures by date across 9 default leagues, team search plus a 10-day scoreboard scan for upcoming games, and fixture lookup by `league:eventId`. The web provider factory now uses ESPN unless `FOOTBALL_API_KEY` is set. The fixture search and manual match endpoints therefore work without any paid service.

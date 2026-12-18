@@ -1,10 +1,11 @@
 import { slipLegs, slips } from "@oddsense/db";
 import { and, eq, isNull } from "drizzle-orm";
-import { CircleCheck, CircleHelp, CircleX, Scissors } from "lucide-react";
+import { CircleCheck, CircleHelp, CircleX } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { FixMatch } from "@/components/fix-match";
+import { AnalyseButton } from "@/components/analyse-button";
 
 export default async function SlipReviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -83,11 +84,8 @@ export default async function SlipReviewPage({ params }: { params: Promise<{ id:
 
       <div className="fixed inset-x-0 bottom-0 border-t border-line bg-bg/95 backdrop-blur">
         <div className="mx-auto flex max-w-[720px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <p className="text-xs text-muted">Analysis lands in M6. The legs are read and stored already.</p>
-          <button type="button" disabled className="flex h-11 items-center gap-2 rounded-sm bg-primary px-4 text-sm font-semibold text-primary-fg opacity-60">
-            <Scissors size={16} strokeWidth={1.75} aria-hidden />
-            Analyse
-          </button>
+          <p className="text-xs text-muted">Analysis uses the bookmaker's implied price until team ratings are connected.</p>
+          <AnalyseButton slipId={slip.id} />
         </div>
       </div>
     </div>

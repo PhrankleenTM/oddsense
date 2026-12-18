@@ -23,6 +23,9 @@ importers:
       '@oddsense/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@oddsense/engine':
+        specifier: workspace:^
+        version: link:../../packages/engine
       '@oddsense/football-data':
         specifier: workspace:^
         version: link:../../packages/football-data

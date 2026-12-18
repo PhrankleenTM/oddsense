@@ -13,6 +13,7 @@
   "dependencies": {
     "@oddsense/bookmakers": "workspace:^",
     "@oddsense/db": "workspace:*",
+    "@oddsense/engine": "workspace:^",
     "@oddsense/football-data": "workspace:^",
     "@oddsense/shared": "workspace:*",
     "better-auth": "^1.2.0",

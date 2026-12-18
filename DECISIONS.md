@@ -2,6 +2,13 @@
 
 Newest first. One entry per milestone or notable choice.
 
+## 18 December 2026 - M6 choices
+- The pipeline runs synchronously inside the request until Inngest is added. It is wrapped in one function, so moving it to a job is a small change.
+- Without team ratings or provider odds, the market probability is the bookmaker's own implied price (1 / odds), grade C. This is the PRD's market-implied fallback, and the UI says the margin is included.
+- Frontiers for all three modes are computed on the server when the results page renders, so the slider needs no round trip.
+- Unsupported markets and finished games get verdict NA and are left out of the joint probability.
+- If no leg is analysable the joint probability is stored as 0, not 1.
+
 ## 18 December 2026 - M3 provider choice
 - Free provider: ESPN public endpoints (no key) as the default. football-data.co.uk CSVs will supply history and odds for the backtest.
 - API-Football stays supported behind the same interface but is only used when `FOOTBALL_API_KEY` is set. The owner does not want paid services.
