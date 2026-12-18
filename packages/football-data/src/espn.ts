@@ -40,6 +40,35 @@ export const ESPN_DEFAULT_LEAGUES = [
   "usa.1",
 ];
 
+export function espnSlugForLeague(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const s = raw.toLowerCase();
+  const has = (...words: string[]) => words.every((w) => s.includes(w));
+
+  if (has("champions league")) return "uefa.champions";
+  if (has("europa league") && !has("conference")) return "uefa.europa";
+  if (has("conference league")) return "uefa.europa.conf";
+  if (has("scotland") || has("scottish") || has("premiership")) return "sco.1";
+  if (has("national league")) return "eng.5";
+  if (has("england") || has("english") || has("premier league") || has("championship")) {
+    if (has("championship")) return "eng.2";
+    return "eng.1";
+  }
+  if (has("spain") || has("laliga") || has("la liga")) return "esp.1";
+  if (has("italy") || has("serie a")) return "ita.1";
+  if (has("germany") || has("bundesliga")) return "ger.1";
+  if (has("france") || has("ligue 1")) return "fra.1";
+  if (has("scotland") || has("scottish")) return "sco.1";
+  if (has("netherlands") || has("eredivisie")) return "ned.1";
+  if (has("portugal") || has("primeira")) return "por.1";
+  if (has("turkey") || has("super lig")) return "tur.1";
+  if (has("usa") || has("mls")) return "usa.1";
+  if (has("brazil")) return "bra.1";
+  if (has("argentina")) return "arg.1";
+  if (has("saudi")) return "ksa.1";
+  return null;
+}
+
 export class EspnProvider implements FootballProvider {
   private readonly baseUrl: string;
   private readonly leagueSlugs: string[];

@@ -2,6 +2,12 @@
 
 Newest first. One entry per milestone or notable choice.
 
+## 18 December 2026 - Auto matching
+- Auto matching runs during import only for legs with a supported market and an upcoming kickoff. Other legs keep their bookmaker market and wait for a market map.
+- Provider fixtures are fetched once per kickoff date per import, not once per leg.
+- Only the leagues present on the slip are fetched, mapped from bookmaker league labels to ESPN slugs (for example Premiership to sco.1, National League to eng.5).
+- Matching never blocks an import. Failures are logged and the legs stay unmatched for manual fixing.
+
 ## 18 December 2026 - Ratings sync
 - ESPN is the free source for historical results. One league is synced by running `pnpm --filter @oddsense/web sync:ratings <slug>` (for example `eng.1`, `sco.1`).
 - Ratings are fitted with the engine's Dixon-Coles implementation and stored per league, team and model version.

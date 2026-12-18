@@ -1,5 +1,6 @@
-import { bookmakerHealth, slipLegs, slips } from "@oddsense/db";
+import { bookmakerHealth, slipLegs, slips, teamAliases, teams } from "@oddsense/db";
 import { AdapterError, getAdapter } from "@oddsense/bookmakers";
+import { EspnProvider, espnSlugForLeague, matchFixture, type ProviderFixture } from "@oddsense/football-data";
 import { BOOKMAKERS } from "@oddsense/shared";
 import { eq, sql } from "drizzle-orm";
 import { createHash } from "node:crypto";
@@ -8,6 +9,8 @@ import { resolveActor } from "@/lib/actor";
 import { errorStatus, fail, ok } from "@/lib/api";
 import { cacheGet, cacheSet } from "@/lib/cache";
 import { getDb } from "@/lib/db";
+import { getFootballProvider } from "@/lib/football";
+import { upsertFixture } from "@/lib/fixtures";
 import { GUEST_COOKIE } from "@/lib/guest";
 import { rateLimit } from "@/lib/rate-limit";
 import type { NormalisedSlip } from "@oddsense/bookmakers";
@@ -125,6 +128,81 @@ export async function POST(request: Request) {
     )
     .returning();
 
+  const provider = getFootballProvider();
+  try {
+    const aliasRows = await db
+      .select({ alias: teamAliases.normalised_alias, name: teams.name })
+      .from(teamAliases)
+      .innerJoin(teams, eq(teams.id, teamAliases.team_id))
+      .where(eq(teamAliases.status, "approved"));
+    const aliases = new Map(aliasRows.map((row) => [row.alias, row.name]));
+
+    const upcoming = insertedLegs.filter((l) => l.market_key && l.kickoff_at && l.status === "UPCOMING");
+    const dates = [...new Set(upcoming.map((l) => l.kickoff_at!.toISOString().slice(0, 10)))].slice(0, 3);
+    const slugs = [
+      ...new Set(
+        upcoming
+          .map((l) => espnSlugForLeague(l.league_raw))
+          .filter((s): s is string => Boolean(s)),
+      ),
+    ].slice(0, 6);
+
+    const matchingProvider =
+      provider instanceof EspnProvider && slugs.length > 0 ? new EspnProvider({ leagueSlugs: slugs }) : provider;
+
+    const byDate = new Map<string, ProviderFixture[]>();
+    for (const date of dates) {
+      try {
+        byDate.set(date, await matchingProvider.fixturesByDate(date));
+      } catch {
+        byDate.set(date, []);
+      }
+    }
+
+    for (const leg of upcoming) {
+      const candidates = byDate.get(leg.kickoff_at!.toISOString().slice(0, 10)) ?? [];
+      if (candidates.length === 0) continue;
+
+      const match = matchFixture(
+        {
+          home: leg.home_raw,
+          away: leg.away_raw,
+          league: leg.league_raw ?? undefined,
+          kickoffUtc: leg.kickoff_at!.toISOString(),
+        },
+        candidates.map((f) => ({
+          id: f.id,
+          home: f.homeTeam.name,
+          away: f.awayTeam.name,
+          league: f.league,
+          kickoffAt: f.kickoffAt,
+        })),
+        aliases,
+      );
+      if (!match) continue;
+
+      const candidate = candidates.find((f) => f.id === match.fixtureId);
+      if (!candidate) continue;
+
+      const fixtureRowId = await upsertFixture(db, candidate);
+      await db
+        .update(slipLegs)
+        .set({
+          fixture_id: fixtureRowId,
+          match_confidence: match.confidence.toFixed(3),
+          match_method: match.method,
+          match_swapped: match.swapped,
+          analysable: true,
+          unanalysable_reason: null,
+        })
+        .where(eq(slipLegs.id, leg.id));
+    }
+  } catch (error) {
+    console.warn("auto-match failed", error);
+  }
+
+  const finalLegs = await db.select().from(slipLegs).where(eq(slipLegs.slip_id, slip!.id)).orderBy(slipLegs.position);
+
   const response = ok(
     {
       id: slip!.id,
@@ -133,7 +211,7 @@ export async function POST(request: Request) {
       totalOdds: normalised.totalOdds,
       legCount: normalised.legs.length,
       expiresAt: expiresAt?.toISOString() ?? null,
-      legs: insertedLegs.map((leg) => ({
+      legs: finalLegs.map((leg) => ({
         id: leg.id,
         position: leg.position,
         homeRaw: leg.home_raw,
@@ -146,17 +224,17 @@ export async function POST(request: Request) {
         odds: Number(leg.odds),
         status: leg.status,
         fixture: null,
-        matchConfidence: null,
-        matchMethod: "none",
+        matchConfidence: leg.match_confidence ? Number(leg.match_confidence) : null,
+        matchMethod: leg.match_method,
         analysable: leg.analysable,
         unanalysableReason: leg.unanalysable_reason,
       })),
       summary: {
-        analysable: 0,
-        unanalysable: insertedLegs.filter((l) => l.unanalysable_reason === "UNSUPPORTED_MARKET").length,
-        unmatched: insertedLegs.length,
-        started: 0,
-        finished: 0,
+        analysable: finalLegs.filter((l) => l.analysable).length,
+        unanalysable: finalLegs.filter((l) => l.unanalysable_reason === "UNSUPPORTED_MARKET").length,
+        unmatched: finalLegs.filter((l) => !l.fixture_id).length,
+        started: finalLegs.filter((l) => l.status === "LIVE").length,
+        finished: finalLegs.filter((l) => l.status === "FINISHED").length,
       },
     },
     { status: 201 },

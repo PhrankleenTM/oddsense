@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Real team ratings from ESPN: a sync script fits Dixon-Coles ratings per league and stores them in `team_ratings` (eng.1: 150 matches, 20 teams; sco.1: 105 matches, 12 teams). The analysis pipeline now uses ratings when a leg is matched, and a live run produced a model probability of 72.0% (grade B, KEEP) for an Aberdeen vs Celtic leg.
-- Currently working on: automatic matching on import and more league syncs. Dev server is running on http://localhost:3000.
+- Last completed step: Automatic fixture matching on import is live. A real Sportybet slip matched all 3 supported-market legs to ESPN fixtures (exact, confidence 1.0) in about 10 seconds.
+- Currently working on: more league syncs and the SSE progress stream. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -144,6 +144,13 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] Automatic fixture matching on import
+- What changed: After a slip is stored, the import route matches supported-market upcoming legs against ESPN fixtures for the same date. It maps bookmaker league labels to ESPN slugs, fetches each needed date once, loads approved team aliases, scores candidates with the matching algorithm and, on a hit, upserts the fixture, updates the leg (confidence, method, swapped flag, analysable) and returns the final leg state. Matching is best effort and never fails the import.
+- Files touched: `packages/football-data/src/espn.ts` (league slug mapping), `apps/web/app/api/v1/slips/import/route.ts`.
+- Verified: a real Sportybet slip matched 3 of 3 supported-market legs with exact confidence 1.0. Import took about 10 seconds.
+- Not done yet: matching runs only for supported markets, and the extra provider calls make import slower than the 4 second target.
+- Approved by owner: yes
 
 ### [18 December 2026] Team ratings from free ESPN results
 - What changed: `EspnProvider` can list a league's teams and pull each team's finished matches. `apps/web/scripts/sync-ratings.ts` dedupes those matches, fits the Dixon-Coles model, upserts the league, teams and `team_ratings`. The analysis pipeline now builds the scoreline matrix from stored ratings when a leg is matched, derives the exact market probability and grades the data (A/B/C by matches used). Market-only implied price stays as the fallback.
