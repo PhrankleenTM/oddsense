@@ -2,6 +2,10 @@
 
 Newest first. One entry per milestone or notable choice.
 
+## 18 December 2026 - Testing quotas
+- Quotas are not enforced during testing. `ENFORCE_QUOTAS=true` turns them back on without code changes.
+- Usage is still recorded in `usage_ledger` while quotas are off, so limits can be tested later with real history.
+
 ## 18 December 2026 - M6 choices
 - The pipeline runs synchronously inside the request until Inngest is added. It is wrapped in one function, so moving it to a job is a small change.
 - Without team ratings or provider odds, the market probability is the bookmaker's own implied price (1 / odds), grade C. This is the PRD's market-implied fallback, and the UI says the margin is included.

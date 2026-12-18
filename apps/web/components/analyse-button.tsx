@@ -1,5 +1,6 @@
 "use client";
 
+import { AnalysingSlip } from "./analysing-slip";
 import { Scissors } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -10,21 +11,27 @@ export function AnalyseButton({ slipId }: { slipId: string }) {
   const [error, setError] = useState<string | null>(null);
 
   async function run() {
+    const startedAt = Date.now();
     setBusy(true);
     setError(null);
-    const res = await fetch(`/api/v1/slips/${slipId}/analyze`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ unanalysablePolicy: "exclude" }),
-    });
-    const json = await res.json();
-    setBusy(false);
-    if (!res.ok) {
-      setError(json?.error?.message ?? "Could not analyse this slip.");
-      return;
+    try {
+      const res = await fetch(`/api/v1/slips/${slipId}/analyze`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ unanalysablePolicy: "exclude" }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json?.error?.message ?? "Could not analyse this slip.");
+        return;
+      }
+      router.push(`/app/analyses/${json.data.analysisId}`);
+      router.refresh();
+    } finally {
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < 1500) await new Promise((resolve) => setTimeout(resolve, 1500 - elapsed));
+      setBusy(false);
     }
-    router.push(`/app/analyses/${json.data.analysisId}`);
-    router.refresh();
   }
 
   return (
@@ -39,6 +46,11 @@ export function AnalyseButton({ slipId }: { slipId: string }) {
         {busy ? "Analysing" : "Analyse"}
       </button>
       {error && <p role="alert" className="max-w-[220px] text-right text-xs text-cut">{error}</p>}
+      {busy && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-4 backdrop-blur-sm">
+          <AnalysingSlip />
+        </div>
+      )}
     </div>
   );
 }

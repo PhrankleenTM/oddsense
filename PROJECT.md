@@ -10,7 +10,7 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: M6 part 1: the analysis pipeline, analyze and read endpoints, and the results screen with the cut slider. Verified live: a Sportybet slip analysed to 3 analysable legs (48.4% joint chance at 2.07 odds) and the results page rendered.
+- Last completed step: Quotas are off for testing (`ENFORCE_QUOTAS` unset) and the Analyse action now shows a "snip" animation: ticket rows get cut one by one by a moving scissors line. Verified: an admin already over the free limit analysed a slip successfully.
 - Currently working on: real team ratings (needs a results sync), SSE progress and Inngest are deferred. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
@@ -144,6 +144,12 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] Quotas off and analysis animation
+- What changed: Daily analysis and guest limits are only enforced when `ENFORCE_QUOTAS=true`. Usage is still written to the ledger. The Analyse button now shows a full-screen "snip" animation: a ticket with five leg rows, a dashed Sense Blue cut line with scissors moving down row by row, rows turning dashed and struck through, kept/cut counters and rotating messages. It stays visible for at least 1.5 seconds.
+- Files touched: `apps/web/lib/flags.ts`, `apps/web/app/api/v1/slips/[id]/analyze/route.ts`, `apps/web/components/{analysing-slip,analyse-button}.tsx`, `.env.example`.
+- Verified: an admin over the free limit analysed a slip (201). Typecheck and lint pass.
+- Approved by owner: yes
 
 ### [18 December 2026] Sign in entry on the landing page
 - What changed: The landing header now shows "Sign in" and "Get started" (or "Open app" when signed in), next to the theme toggle.

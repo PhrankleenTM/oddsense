@@ -5,6 +5,7 @@ import { runAnalysis } from "@/lib/analysis";
 import { fail, ok } from "@/lib/api";
 import { getDb } from "@/lib/db";
 import { getGuestSession } from "@/lib/guest";
+import { quotasEnforced } from "@/lib/flags";
 import { getSession } from "@/lib/session";
 
 const MODEL_VERSION = "dc-2026.12.0";
@@ -49,7 +50,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     .limit(1);
   if (recent[0]) return ok({ analysisId: recent[0].id, status: "complete", reused: true });
 
-  if (session) {
+  if (session && quotasEnforced) {
     const [sub] = await db
       .select({ plan: plans })
       .from(subscriptions)
@@ -66,7 +67,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if ((used?.n ?? 0) >= limit) {
       return fail("QUOTA_EXCEEDED", "You have used today's analyses. They reset at midnight.", 402, { used: used?.n ?? 0, limit });
     }
-  } else if (guest && guest.analyses_used >= 1) {
+  } else if (guest && quotasEnforced && guest.analyses_used >= 1) {
     return fail("QUOTA_EXCEEDED", "Guests get one free analysis. Create an account to keep going.", 402, { used: guest.analyses_used, limit: 1 });
   }
 
