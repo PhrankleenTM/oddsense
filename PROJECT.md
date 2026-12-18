@@ -139,6 +139,11 @@ pnpm test
 
 ## 14. Change Log
 
+### [18 December 2026] Scanning ticket animation
+- What changed: Clicking "Analyse my slip" now shows a ticket with a sweeping Volt scan line and rotating loading messages while the import request runs. Respects reduced motion.
+- Files touched: `apps/web/components/scanning-ticket.tsx` (new), `apps/web/components/slip-import.tsx`, `apps/web/app/globals.css`.
+- Approved by owner: yes
+
 ### [18 December 2026] M2 part 2: Sportybet verified
 - What changed: Parsed the real Sportybet response shape (`data.outcomes[]` with nested markets and outcomes, `deadline`, `displayTotalOdds`). Market mapping now handles plain 1X2, Double Chance, full-time Over/Under, team totals and BTTS, and rejects 1UP, Early Goals, half-time and combo markets. Saved a trimmed contract fixture from WRBLUE. Added unit tests for the market map.
 - Files touched: `packages/bookmakers/src/sportybet/{adapter,market-map,market-map.test}.ts`, `packages/bookmakers/__fixtures__/sportybet-wrblue.json`.

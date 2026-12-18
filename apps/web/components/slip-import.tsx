@@ -1,5 +1,6 @@
 "use client";
 
+import { ScanningTicket } from "./scanning-ticket";
 import { cn } from "@/lib/utils";
 import { CircleX, ScanSearch, Ticket } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -169,6 +170,8 @@ export function SlipImport({ context }: { context: "guest" | "app" }) {
           </p>
         )}
       </form>
+
+      {busy && <ScanningTicket />}
 
       {result && (
         <div className="rounded-lg border border-line bg-surface p-4 sm:p-5">

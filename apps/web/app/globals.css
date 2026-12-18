@@ -108,3 +108,31 @@
     }
   }
 }
+
+@keyframes scan-ticket {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(138px);
+    opacity: 0;
+  }
+}
+
+.scan-line {
+  animation: scan-ticket 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-line {
+    animation: none;
+    opacity: 0.7;
+  }
+}
