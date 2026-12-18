@@ -2,6 +2,15 @@
 
 Newest first. One entry per milestone or notable choice.
 
+## 18 December 2026 - M1 choices
+- Auth: Better Auth with the Drizzle adapter. Its tables are plural (`users`, `accounts`, `sessions`, `verifications`) with the PRD's fields kept as extra columns where needed. The PRD allows equivalent names per library version.
+- User ids are UUIDs (Better Auth `generateId` overridden to `randomUUID`).
+- Email verification is on. Until Resend exists, the verification link is printed to the dev console.
+- Google sign in is wired but only enabled when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` exist.
+- The 18+ gate is authoritative after login: `/app` redirects to `/age-gate` until `age_confirmed_at` is set. The signup checkbox is only an early prompt.
+- Bookmaker/league provider ids are seeded as `pending:<slug>` and every league is disabled until API-Football is connected and the real ids are verified.
+- Admin bootstrap is a script (`apps/web/scripts/seed-admin.ts`) instead of a hardcoded user.
+
 ## 18 December 2026 - M0 choices
 - Package manager: pnpm workspaces (PRD 6.1).
 - Framework: Next.js 15 App Router, TypeScript strict.

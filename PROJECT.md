@@ -10,13 +10,13 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: M0 complete and verified: `pnpm install`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` all pass, `pnpm dev` serves the landing page and `/api/health`.
-- Currently working on: nothing, waiting for approval to start M1 (database and auth).
+- Last completed step: M1 complete: full database schema migrated to Neon, seed data loaded, Better Auth (email + Google-ready), age gate, guest sessions, admin seed, `/me`, app shell.
+- Currently working on: nothing, waiting for approval to start M2 (bookmaker adapters and import).
 
 ## 3. Next Steps
-1. M0 Scaffold: monorepo, tooling, CI, env validation, design tokens, base layout, health endpoint.
-2. M1 Database and auth.
-3. M2 Bookmaker adapters and import.
+1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
+2. M3 Football data and matching (needs the football data provider choice).
+3. M4 Probability engine and backtest.
 
 ## 4. Tech Stack
 | Part | Choice | Notes |
@@ -41,16 +41,21 @@ OddSense/
   apps/
     web/                     Next.js 15 app
       app/                   layout, landing page, globals.css, fonts.ts
-      app/api/health/        health route
-      components/            logo mark, theme toggle, import box shell
-      lib/                   env validation, cn helper
+      app/(auth)/            signup, login, password reset, verify email
+      app/app/               protected shell, home, settings
+      app/age-gate/          18+ gate
+      app/admin/             admin guard page
+      app/api/               auth, health, v1 routes
+      components/            logo mark, theme toggle, import box shell, sign out
+      lib/                   auth, auth client, db, guest, session, env, utils
+      scripts/seed-admin.ts  first admin
   packages/
     shared/                  enums and constants (bookmakers, verdicts, risk flags)
     engine/                  probability engine (stub, M4)
     bookmakers/              adapter interface (M2)
     football-data/           provider interface (M3)
     llm/                     LlmClient interface (M5)
-    db/                      Drizzle schema and helpers (M1, stub)
+    db/                      Drizzle schema (6 files), migrations, seed, client
   DECISIONS.md               choices per milestone
   PROJECT.md                 this file
   .env.example               env var names only
@@ -74,11 +79,19 @@ OddSense/
 ## 7. Database
 Neon Postgres project created on 18 December 2026.
 - Neon project: `Oddsense`, id `billowing-queen-48994163`, region `aws-eu-west-2` (London), Postgres 17.
-- Default database: `neondb` (connection string kept out of this file, see `.env.local` once M0 starts).
-Planned schema is PRD section 10 (users, slips, slip_legs, analyses, leg_analyses, fixtures, cuts, tracked_slips, prediction_log, billing tables and more). Not migrated yet.
+- Default database: `neondb`. Connection string lives in `.env.local` (gitignored).
+- Extensions enabled: `pg_trgm`, `pgcrypto`, `citext`.
+- 44 tables migrated from `packages/db/migrations/0000_busy_tusk.sql` (Drizzle). Schema source: `packages/db/src/schema/` (auth, football, slips, tracking, billing, ops, enums).
+- Seed data loaded by `pnpm --filter @oddsense/db seed`: 5 plans, 20 leagues (disabled until the provider is connected), model version `dc-2026.12.0`, bookmaker health rows and feature flags.
+- Admin user created by `pnpm --filter @oddsense/web seed:admin` from `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env.local`.
 
 ## 8. API / Routes
-Not created yet. Planned API is PRD section 11.
+- `/api/auth/*`: Better Auth routes (sign up, sign in, sign out, verify email, password reset, session).
+- `POST /api/v1/auth/guest`: creates a guest session and signed cookie.
+- `POST /api/v1/auth/age-confirm`: sets the 18+ confirmation for a user or guest.
+- `GET /api/v1/me`: profile, role, plan, entitlements and today's usage.
+- `GET /api/health`: service status.
+- Pages: `/`, `/signup`, `/login`, `/verify-email`, `/forgot-password`, `/reset-password`, `/age-gate`, `/app`, `/app/settings`, `/admin`, `/suspended`.
 
 ## 9. Environment Variables
 Names only. Full list is in PRD section 6.4.
@@ -121,6 +134,12 @@ pnpm test
 None yet.
 
 ## 14. Change Log
+
+### [18 December 2026] M1 database and auth
+- What changed: Full Drizzle schema (44 tables) generated and migrated to Neon. Seed data loaded. Better Auth wired into the web app with email/password, email verification (console link until Resend exists), Google ready when keys are added, age gate, guest sessions, `/me`, protected app shell, settings page, admin guard and admin seed.
+- Files touched: `packages/db/src/schema/*`, `packages/db/src/client.ts`, `packages/db/src/seed.ts`, `packages/db/drizzle.config.ts`, `packages/db/migrations/*`, `apps/web/lib/{auth,auth-client,db,guest,session,env}.ts`, `apps/web/app/(auth)/*`, `apps/web/app/app/*`, `apps/web/app/age-gate/*`, `apps/web/app/admin/page.tsx`, `apps/web/app/suspended/page.tsx`, `apps/web/app/api/*`, `apps/web/scripts/seed-admin.ts`, `.env.example`, `.env.local` (local only).
+- Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` pass. Admin sign-in and `/api/v1/me` return 200. Guest creation and age confirmation return 204.
+- Approved by owner: yes
 
 ### [18 December 2026] M0 scaffold files
 - What changed: Created the pnpm monorepo, Next.js 15 web app shell (landing page, dark and light theme, design tokens from BRANDING.md, fonts, health endpoint, env validation), the six workspace packages as stubs, CI workflow, `.env.example`, `.npmrc`, `.gitignore`, `tsconfig.base.json` and `DECISIONS.md`.
