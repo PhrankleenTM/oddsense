@@ -1,0 +1,172 @@
+import { ProviderError, type FootballProvider, type ProviderFixture } from "./provider";
+
+type Dict = Record<string, unknown>;
+
+function asDict(v: unknown): Dict | null {
+  return v && typeof v === "object" && !Array.isArray(v) ? (v as Dict) : null;
+}
+
+function arr(v: unknown): Dict[] {
+  return Array.isArray(v) ? v.map(asDict).filter((x): x is Dict => Boolean(x)) : [];
+}
+
+function str(v: unknown): string | undefined {
+  return typeof v === "string" && v.length > 0 ? v : undefined;
+}
+
+function scoreOf(v: unknown): number | undefined {
+  if (typeof v === "number") return v;
+  if (typeof v === "string" && v.trim() !== "") return Number(v);
+  const d = asDict(v);
+  if (d?.value !== undefined) return Number(d.value);
+  if (d?.displayValue !== undefined) return Number(d.displayValue);
+  return undefined;
+}
+
+export interface EspnOptions {
+  leagueSlugs?: string[];
+  baseUrl?: string;
+}
+
+export const ESPN_DEFAULT_LEAGUES = [
+  "eng.1",
+  "eng.2",
+  "esp.1",
+  "ita.1",
+  "ger.1",
+  "fra.1",
+  "uefa.champions",
+  "uefa.europa",
+  "usa.1",
+];
+
+export class EspnProvider implements FootballProvider {
+  private readonly baseUrl: string;
+  private readonly leagueSlugs: string[];
+
+  constructor(options: EspnOptions = {}) {
+    this.baseUrl = options.baseUrl ?? "https://site.api.espn.com";
+    this.leagueSlugs = options.leagueSlugs ?? ESPN_DEFAULT_LEAGUES;
+  }
+
+  private async get(path: string): Promise<Dict> {
+    const res = await fetch(this.baseUrl + path, {
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
+        Accept: "application/json",
+      },
+    });
+    if (res.status === 429) throw new ProviderError("QUOTA", "ESPN rate limited the request.");
+    if (!res.ok) throw new ProviderError("UNAVAILABLE", `ESPN returned ${res.status}.`);
+    const json = asDict(await res.json());
+    if (!json) throw new ProviderError("CHANGED", "ESPN returned a non-object response.");
+    return json;
+  }
+
+  private toFixture(event: Dict, leagueSlug: string, leagueName?: string): ProviderFixture | null {
+    const competition = arr(event.competitions)[0] ?? asDict(event.competition);
+    const competitors = arr(competition?.competitors);
+    const home = competitors.find((c) => c.homeAway === "home");
+    const away = competitors.find((c) => c.homeAway === "away");
+    const homeTeam = asDict(home?.team);
+    const awayTeam = asDict(away?.team);
+    const eventId = str(event.id) ?? str(competition?.id);
+    if (!homeTeam || !awayTeam || !eventId) return null;
+
+    const statusType = asDict(asDict(competition?.status)?.type);
+    const state = str(statusType?.state) ?? "pre";
+    const status = state === "post" ? "FT" : state === "in" ? "LIVE" : "NS";
+    const league = asDict(event.league);
+
+    return {
+      id: `${leagueSlug}:${eventId}`,
+      providerId: eventId,
+      leagueId: leagueSlug,
+      league: leagueName ?? str(league?.name) ?? leagueSlug,
+      country: "",
+      season: undefined,
+      round: undefined,
+      kickoffAt: str(event.date) ?? str(competition?.date) ?? new Date().toISOString(),
+      status,
+      homeTeam: { id: String(homeTeam.id ?? ""), name: str(homeTeam.displayName) ?? str(homeTeam.name) ?? "" },
+      awayTeam: { id: String(awayTeam.id ?? ""), name: str(awayTeam.displayName) ?? str(awayTeam.name) ?? "" },
+      homeGoals: scoreOf(home?.score),
+      awayGoals: scoreOf(away?.score),
+    };
+  }
+
+  async fixturesByDate(date: string): Promise<ProviderFixture[]> {
+    const compact = date.replace(/-/g, "");
+    const out: ProviderFixture[] = [];
+    for (const slug of this.leagueSlugs) {
+      try {
+        const json = await this.get(`/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${compact}`);
+        const leagueName = str(asDict(arr(json.leagues)[0])?.name);
+        for (const event of arr(json.events)) {
+          const fixture = this.toFixture(event, slug, leagueName);
+          if (fixture) out.push(fixture);
+        }
+      } catch (error) {
+        if (error instanceof ProviderError && error.code === "QUOTA") throw error;
+      }
+    }
+    return out;
+  }
+
+  async fixture(id: string): Promise<ProviderFixture | null> {
+    const parts = id.includes(":") ? id.split(":") : ["eng.1", id];
+    const slug = parts[0] ?? "eng.1";
+    const eventId = parts[1] ?? id;
+    const json = await this.get(`/apis/site/v2/sports/soccer/${slug}/summary?event=${eventId}`);
+    const header = asDict(json.header);
+    const competition = arr(header?.competitions)[0];
+    if (!competition) return null;
+    const league = asDict(header?.league);
+    const event: Dict = {
+      id: eventId,
+      date: competition.date,
+      competitions: [competition],
+      league,
+    };
+    return this.toFixture(event, slug, str(league?.name));
+  }
+
+  async searchFixtures(query: string): Promise<ProviderFixture[]> {
+    const search = await this.get(`/apis/common/v3/search?query=${encodeURIComponent(query)}&limit=10&type=team&sport=soccer`);
+    const team = arr(search.items).find((item) => item.type === "team");
+    if (!team) return [];
+    const teamId = str(team.id);
+    const slug = str(team.defaultLeagueSlug) ?? "eng.1";
+    if (!teamId) return [];
+
+    const out: ProviderFixture[] = [];
+    const seen = new Set<string>();
+    for (let offset = 0; offset < 10; offset++) {
+      const day = new Date(Date.now() + offset * 24 * 60 * 60 * 1000).toISOString().slice(0, 10).replace(/-/g, "");
+      const json = await this.get(`/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${day}`);
+      const leagueName = str(asDict(arr(json.leagues)[0])?.name);
+      for (const event of arr(json.events)) {
+        const fixture = this.toFixture(event, slug, leagueName);
+        if (!fixture) continue;
+        if (fixture.homeTeam.id !== teamId && fixture.awayTeam.id !== teamId) continue;
+        if (seen.has(fixture.id)) continue;
+        seen.add(fixture.id);
+        out.push(fixture);
+      }
+    }
+    return out.sort((a, b) => new Date(a.kickoffAt).getTime() - new Date(b.kickoffAt).getTime());
+  }
+
+  async headToHead(): Promise<ProviderFixture[]> {
+    throw new ProviderError("UNAVAILABLE", "ESPN does not expose head to head yet.");
+  }
+
+  async injuries(): Promise<unknown[]> {
+    throw new ProviderError("UNAVAILABLE", "ESPN does not expose injuries yet.");
+  }
+
+  async odds(): Promise<unknown[]> {
+    throw new ProviderError("UNAVAILABLE", "ESPN does not expose pre-match odds yet.");
+  }
+}

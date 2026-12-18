@@ -2,6 +2,13 @@
 
 Newest first. One entry per milestone or notable choice.
 
+## 18 December 2026 - M3 provider choice
+- Free provider: ESPN public endpoints (no key) as the default. football-data.co.uk CSVs will supply history and odds for the backtest.
+- API-Football stays supported behind the same interface but is only used when `FOOTBALL_API_KEY` is set. The owner does not want paid services.
+- ESPN needs a browser User-Agent header, otherwise it returns 403.
+- ESPN fixtures are addressed as `leagueSlug:eventId` so a fixture can be fetched without a separate league lookup.
+- ESPN has no H2H, injuries or pre-match odds yet. Those calls raise `UNAVAILABLE` rather than returning fake data.
+
 ## 18 December 2026 - M7 choices
 - The optimizer keeps immutable selection chains instead of parent pointers, so reconstruction stays correct when the DP table is overwritten.
 - Weight buckets are 0.005 in log space. Exact odds are recomputed after reconstruction, and the next feasible bucket is used if rounding falls under the target.

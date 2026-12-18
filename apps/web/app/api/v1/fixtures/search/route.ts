@@ -7,10 +7,6 @@ export async function GET(request: Request) {
   if (!session) return fail("UNAUTHENTICATED", "Sign in first.", 401);
 
   const provider = getFootballProvider();
-  if (!provider) {
-    return fail("UPSTREAM_UNAVAILABLE", "Football data is not connected yet. Add FOOTBALL_API_KEY.", 503);
-  }
-
   const url = new URL(request.url);
   const q = url.searchParams.get("q")?.trim();
   const date = url.searchParams.get("date")?.trim();

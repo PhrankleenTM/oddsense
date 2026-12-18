@@ -36,7 +36,6 @@ export async function PATCH(request: Request, { params }: Params) {
   if (!leg) return fail("NOT_FOUND", "Leg not found.", 404);
 
   const provider = getFootballProvider();
-  if (!provider) return fail("UPSTREAM_UNAVAILABLE", "Football data is not connected yet. Add FOOTBALL_API_KEY.", 503);
 
   let pf;
   try {

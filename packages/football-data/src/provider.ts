@@ -25,6 +25,15 @@ export interface ProviderCallStats {
   budget: number | null;
 }
 
+export interface FootballProvider {
+  fixturesByDate(date: string): Promise<ProviderFixture[]>;
+  fixture(id: string): Promise<ProviderFixture | null>;
+  searchFixtures(query: string): Promise<ProviderFixture[]>;
+  headToHead(homeId: string, awayId: string): Promise<ProviderFixture[]>;
+  injuries(fixtureId: string): Promise<unknown[]>;
+  odds(fixtureId: string): Promise<unknown[]>;
+}
+
 export class ProviderError extends Error {
   constructor(
     public readonly code: "NOT_CONFIGURED" | "UNAVAILABLE" | "BUDGET_EXHAUSTED" | "QUOTA" | "CHANGED",

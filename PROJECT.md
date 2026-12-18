@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: M7 core: the 0/1 knapsack cut optimizer with SAFEST, BALANCED and VALUE modes, locks, exclusions, leg count limits, league cap repair, frontier generation and the PRD 8.4 output contract. 8 optimizer tests, including brute-force comparison on random slips.
-- Currently working on: the cut API and slider UI need the analysis pipeline (M6) first. Football data will use a free provider, to be chosen with the owner. Dev server is running on http://localhost:3000.
+- Last completed step: M3 part 2 with the free ESPN provider: fixture search and manual match verified live (Arsenal search returned 2 upcoming games; a slip leg was matched and the fixture, teams and alias were stored). M7 core optimizer is also done.
+- Currently working on: automatic matching on import and league sync. Football data now uses ESPN for free (no key), with API-Football only if a key is ever added. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -139,9 +139,18 @@ pnpm test
 - M2 acceptance wants 10 real codes per bookmaker. We have one each so far.
 - Fixture matching is not built yet (M3), so every imported leg is unmatched.
 - Automatic matching, provider sync and the manual match flow need a real API-Football key. Without it the endpoints return UPSTREAM_UNAVAILABLE.
+- ESPN is the free provider. It has no head to head, injuries or pre-match odds yet, so those steps degrade to grade C or unanalysable.
+- Automatic fixture matching on import is not wired yet, so imported legs still start unmatched.
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] M3 part 2: free ESPN provider
+- What changed: Added `EspnProvider` (no key) implementing the shared `FootballProvider` interface: fixtures by date across 9 default leagues, team search plus a 10-day scoreboard scan for upcoming games, and fixture lookup by `league:eventId`. The web provider factory now uses ESPN unless `FOOTBALL_API_KEY` is set. The fixture search and manual match endpoints therefore work without any paid service.
+- Files touched: `packages/football-data/src/{espn,provider,index}.ts`, `packages/football-data/package.json`, `apps/web/lib/football.ts`, `apps/web/app/api/v1/fixtures/search/route.ts`, `apps/web/app/api/v1/slips/[id]/legs/[legId]/match/route.ts`.
+- Verified: live search for Arsenal returned 2 upcoming fixtures. Manual match of a Sportybet leg stored the fixture, teams and alias and returned `matchMethod: manual`.
+- Not done yet: automatic matching during import, league sync jobs, and admin alias review.
+- Approved by owner: yes
 
 ### [18 December 2026] M7 part 1: cut optimizer
 - What changed: `optimizeCut` in `packages/engine`: log-space knapsack with 0.005 weight buckets, immutable selection chains for reconstruction, optional leg-count dimension, locked and excluded legs, three cost modes, target ceiling, `maxPerLeague` repair, frontier sampling and the full `CutResult` contract. Edge cases: target above slip odds, no reachable subset, fewer legs than the minimum, finished and unanalysable legs.
