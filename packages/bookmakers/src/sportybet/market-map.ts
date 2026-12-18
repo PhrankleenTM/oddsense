@@ -1,44 +1,73 @@
 import { canonicalMarkets, normaliseLabel, overUnder } from "../markets";
 
-const teamMarketAliases: Record<string, string> = {
-  "1x2": canonicalMarkets.home,
-  "home win": canonicalMarkets.home,
-  "away win": canonicalMarkets.away,
-  draw: canonicalMarkets.draw,
-  "both teams to score": canonicalMarkets.bttsYes,
-};
+function oneXTwo(pick: string): string | null {
+  const p = normaliseLabel(pick);
+  if (p === "home" || p.includes("home win")) return canonicalMarkets.home;
+  if (p === "draw") return canonicalMarkets.draw;
+  if (p === "away" || p.includes("away win")) return canonicalMarkets.away;
+  return null;
+}
 
-export function mapMarket(
+function doubleChance(pick: string): string | null {
+  const p = normaliseLabel(pick);
+  if (p.includes("home") && p.includes("draw")) return "DC:1X";
+  if (p.includes("home") && p.includes("away")) return "DC:12";
+  if (p.includes("draw") && p.includes("away")) return "DC:X2";
+  return null;
+}
+
+function overUnderPick(pick: string, specifier: string | undefined): string | null {
+  const p = normaliseLabel(pick);
+  const lineMatch = p.match(/(\d+(?:\.\d+)?)/) ?? specifier?.match(/total=(\d+(?:\.\d+)?)/);
+  const line = lineMatch ? Number(lineMatch[1]) : NaN;
+  if (!Number.isFinite(line)) return null;
+  if (p.includes("over")) return overUnder(line, "OVER");
+  if (p.includes("under")) return overUnder(line, "UNDER");
+  return null;
+}
+
+export function mapSportybetMarket(
   marketLabel: string,
   pickLabel: string,
   specifier?: string,
 ): { marketKey: string | null; pickKey: string | null } {
   const market = normaliseLabel(marketLabel);
-  const pick = normaliseLabel(pickLabel);
 
-  if (market.includes("over") || market.includes("under") || /^\d+\.5$/.test(pick)) {
-    const line = Number((pick.match(/\d+(\.\d+)?/) ?? specifier ?? [])[0]);
-    const side: "OVER" | "UNDER" | null = pick.includes("over") ? "OVER" : pick.includes("under") ? "UNDER" : null;
-    if (Number.isFinite(line) && side) {
-      return { marketKey: overUnder(line, side), pickKey: overUnder(line, side) };
-    }
+  if (market.includes("1up") || market.includes("2up") || market.includes("early goals")) {
+    return { marketKey: null, pickKey: null };
+  }
+  if (market.includes("half") || market.includes("&")) {
+    return { marketKey: null, pickKey: null };
   }
 
-  if (market.includes("both teams") || market.includes("btts")) {
-    if (pick.includes("yes")) return { marketKey: canonicalMarkets.bttsYes, pickKey: canonicalMarkets.bttsYes };
-    if (pick.includes("no")) return { marketKey: canonicalMarkets.bttsNo, pickKey: canonicalMarkets.bttsNo };
+  if (market === "1x2") {
+    const pick = oneXTwo(pickLabel);
+    return { marketKey: pick, pickKey: pick };
   }
 
-  const base = teamMarketAliases[market] ?? null;
-  if (!base) return { marketKey: null, pickKey: null };
-
-  if (base === canonicalMarkets.home && pick.includes("away")) {
-    return { marketKey: canonicalMarkets.away, pickKey: canonicalMarkets.away };
+  if (market === "double chance") {
+    const pick = doubleChance(pickLabel);
+    return { marketKey: pick, pickKey: pick };
   }
-  if (base === canonicalMarkets.away && pick.includes("home")) {
-    return { marketKey: canonicalMarkets.home, pickKey: canonicalMarkets.home };
-  }
-  if (pick.includes("draw")) return { marketKey: canonicalMarkets.draw, pickKey: canonicalMarkets.draw };
 
-  return { marketKey: base, pickKey: base };
+  if (market.includes("both teams to score") || market === "btts") {
+    const p = normaliseLabel(pickLabel);
+    if (p.includes("yes")) return { marketKey: canonicalMarkets.bttsYes, pickKey: canonicalMarkets.bttsYes };
+    if (p.includes("no")) return { marketKey: canonicalMarkets.bttsNo, pickKey: canonicalMarkets.bttsNo };
+  }
+
+  if (market === "over/under" || market.startsWith("over/under")) {
+    const pick = overUnderPick(pickLabel, specifier);
+    return { marketKey: pick, pickKey: pick };
+  }
+
+  if (market === "home o/u" || market === "away o/u") {
+    const side = market.startsWith("home") ? "HOME" : "AWAY";
+    const pick = overUnderPick(pickLabel, specifier);
+    if (!pick) return { marketKey: null, pickKey: null };
+    const [, line, ou] = pick.split(":");
+    return { marketKey: `TT:${side}:${line}:${ou}`, pickKey: `TT:${side}:${line}:${ou}` };
+  }
+
+  return { marketKey: null, pickKey: null };
 }

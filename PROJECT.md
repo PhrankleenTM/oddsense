@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: M2 partly built: adapter framework, Sportybet endpoint fetch, import API, bookmaker status API, slip storage, slip review page and import UI. The full leg parser and the Bet9ja/BetKing adapters wait on real booking codes.
-- Currently working on: waiting for one real booking code per bookmaker so the response shapes can be verified. Dev server is running on http://localhost:3000.
+- Last completed step: Sportybet import verified end to end with the real code WRBLUE (29 legs, total odds 1280.89, expiry 19 Dec 2026 12:30 UTC). Bet9ja and BetKing still wait on real codes.
+- Currently working on: waiting for one real booking code each for Bet9ja and BetKing. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -132,9 +132,18 @@ pnpm test
 3. Exact start date and pace for the milestones.
 
 ## 13. Known Issues
-None yet.
+- Sportybet reports `displayTotalOdds` 1425.91 for WRBLUE, but multiplying the leg odds gives 1280.89. We store the computed product and keep the raw payload. Needs a decision later.
+- Most Sportybet markets on real slips are enhanced or combination types (1UP, Early Goals, first half, combos). They are marked unanalysable until the engine supports them.
+- Fixture matching is not built yet (M3), so every imported leg is unmatched.
+- Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] M2 part 2: Sportybet verified
+- What changed: Parsed the real Sportybet response shape (`data.outcomes[]` with nested markets and outcomes, `deadline`, `displayTotalOdds`). Market mapping now handles plain 1X2, Double Chance, full-time Over/Under, team totals and BTTS, and rejects 1UP, Early Goals, half-time and combo markets. Saved a trimmed contract fixture from WRBLUE. Added unit tests for the market map.
+- Files touched: `packages/bookmakers/src/sportybet/{adapter,market-map,market-map.test}.ts`, `packages/bookmakers/__fixtures__/sportybet-wrblue.json`.
+- Verified: importing WRBLUE stored 29 legs with real teams, odds and kickoff times. 4 unit tests pass.
+- Approved by owner: yes
 
 ### [18 December 2026] M2 part 1: adapters and import
 - What changed: Bookmaker adapter framework (typed errors, host allowlist, circuit breaker, registry, canonical market helpers). Sportybet share endpoint fetch implemented. Bet9ja and BetKing adapters registered as unavailable until verified. Import API with validation, guest or user actor, age check, in-memory rate limit and cache, slip and leg persistence. Bookmaker status API. Slip list, detail, rename and delete APIs. Import UI on the landing page (guest result with blurred cut preview) and `/app/import`, plus a slip review page.
