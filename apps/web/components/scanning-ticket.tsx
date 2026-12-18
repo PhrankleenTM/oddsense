@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 const messages = [
   "Reading your slip",
@@ -13,6 +13,7 @@ const messages = [
 
 export function ScanningTicket() {
   const [index, setIndex] = useState(0);
+  const lineRef = useRef<SVGGElement>(null);
   const id = useId().replace(/:/g, "");
   const maskId = `ticket-notches-${id}`;
   const clipId = `ticket-clip-${id}`;
@@ -20,6 +21,25 @@ export function ScanningTicket() {
   useEffect(() => {
     const timer = setInterval(() => setIndex((i) => (i + 1) % messages.length), 1400);
     return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let frame = 0;
+    const start = performance.now();
+    const period = 2200;
+
+    const tick = (now: number) => {
+      const cycle = ((now - start) % (period * 2)) / period;
+      const progress = cycle <= 1 ? cycle : 2 - cycle;
+      const eased = progress < 0.5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+      if (lineRef.current) {
+        lineRef.current.style.transform = `translateY(${6 + eased * 134}px)`;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   return (
@@ -83,7 +103,7 @@ export function ScanningTicket() {
         </g>
 
         <g clipPath={`url(#${clipId})`}>
-          <g className="scan-line">
+          <g ref={lineRef} className="scan-line">
             <rect x="2" y="0" width="316" height="10" fill="var(--accent)" opacity="0.14" />
             <rect x="2" y="0" width="316" height="3" fill="var(--accent)" opacity="0.45" />
             <rect x="2" y="0" width="316" height="1.5" fill="var(--accent)" />

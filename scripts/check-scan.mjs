@@ -2,6 +2,7 @@ import { chromium } from "playwright";
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+await page.emulateMedia({ reducedMotion: "reduce" });
 await page.goto("http://localhost:3000", { waitUntil: "domcontentloaded", timeout: 60000 });
 await page.waitForTimeout(4000);
 
