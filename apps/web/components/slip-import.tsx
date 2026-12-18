@@ -73,16 +73,16 @@ export function SlipImport({ context }: { context: "guest" | "app" }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!code.trim()) return;
+    if (!age) {
+      setError(errorCopy.AGE_NOT_CONFIRMED!);
+      return;
+    }
     const startedAt = Date.now();
     setBusy(true);
     setError(null);
     setResult(null);
 
     try {
-      if (!age) {
-        setError(errorCopy.AGE_NOT_CONFIRMED!);
-        return;
-      }
       await fetch("/api/v1/auth/guest", { method: "POST" });
       await fetch("/api/v1/auth/age-confirm", {
         method: "POST",

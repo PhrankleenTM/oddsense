@@ -142,6 +142,12 @@ pnpm test
 
 ## 14. Change Log
 
+### [18 December 2026] Scan only after 18+ confirmation
+- What changed: The 18+ check now happens before the busy state starts, so clicking "Analyse my slip" without the checkbox shows only the error "Confirm the 18+ box first." and never the ticket animation.
+- Files touched: `apps/web/components/slip-import.tsx`, `scripts/check-age-gate.mjs`.
+- Verified: browser test shows 0 scan lines unchecked (error shown) and 1 scan line checked.
+- Approved by owner: yes
+
 ### [18 December 2026] Scan line in brand blue
 - What changed: The scan line and its glow now use Sense Blue (`var(--primary)`) instead of Volt.
 - Files touched: `apps/web/components/scanning-ticket.tsx`, `apps/web/app/globals.css`.
