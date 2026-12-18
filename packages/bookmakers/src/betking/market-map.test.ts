@@ -13,6 +13,11 @@ describe("mapBetkingMarket", () => {
     expect(mapBetkingMarket("Double Chance", "X2")).toEqual({ marketKey: "DC:X2", pickKey: "DC:X2" });
   });
 
+  it("maps draw no bet", () => {
+    expect(mapBetkingMarket("Draw No Bet", "1")).toEqual({ marketKey: "DNB:HOME", pickKey: "DNB:HOME" });
+    expect(mapBetkingMarket("Draw No Bet", "2")).toEqual({ marketKey: "DNB:AWAY", pickKey: "DNB:AWAY" });
+  });
+
   it("maps over/under", () => {
     expect(mapBetkingMarket("Over/Under", "Over 2.5")).toEqual({ marketKey: "OU:2.5:OVER", pickKey: "OU:2.5:OVER" });
   });

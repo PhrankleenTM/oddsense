@@ -12,6 +12,10 @@ describe("mapBet9jaMarket", () => {
     expect(mapBet9jaMarket("Double Chance", "1X")).toEqual({ marketKey: "DC:1X", pickKey: "DC:1X" });
   });
 
+  it("maps draw no bet", () => {
+    expect(mapBet9jaMarket("Draw No Bet", "2")).toEqual({ marketKey: "DNB:AWAY", pickKey: "DNB:AWAY" });
+  });
+
   it("maps over/under", () => {
     expect(mapBet9jaMarket("Over/Under", "Over 2.5")).toEqual({ marketKey: "OU:2.5:OVER", pickKey: "OU:2.5:OVER" });
   });

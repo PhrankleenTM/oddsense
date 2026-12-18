@@ -26,6 +26,14 @@ describe("mapSportybetMarket", () => {
     expect(mapSportybetMarket("Double Chance & Over/Under 1.5", "Home/Away & Over 1.5", "total=1.5").marketKey).toBeNull();
   });
 
+  it("maps draw no bet and asian handicap", () => {
+    expect(mapSportybetMarket("Draw No Bet", "Home")).toEqual({ marketKey: "DNB:HOME", pickKey: "DNB:HOME" });
+    expect(mapSportybetMarket("Asian Handicap", "Home", "hcp=-0.5")).toEqual({
+      marketKey: "AH:-0.5:HOME",
+      pickKey: "AH:-0.5:HOME",
+    });
+  });
+
   it("maps first half over/under to an HT key", () => {
     expect(mapSportybetMarket("1st Half - Over/Under", "Under 2.5", "total=2.5")).toEqual({
       marketKey: "HT:OU:2.5:UNDER",

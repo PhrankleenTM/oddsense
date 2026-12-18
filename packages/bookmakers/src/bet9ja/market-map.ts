@@ -23,6 +23,11 @@ export function mapBet9jaMarket(
     if (pick === "x2") return { marketKey: "DC:X2", pickKey: "DC:X2" };
   }
 
+  if (market === "draw no bet") {
+    if (pick === "1") return { marketKey: "DNB:HOME", pickKey: "DNB:HOME" };
+    if (pick === "2") return { marketKey: "DNB:AWAY", pickKey: "DNB:AWAY" };
+  }
+
   if (market.includes("both teams to score") || market === "btts") {
     if (pick === "yes") return { marketKey: canonicalMarkets.bttsYes, pickKey: canonicalMarkets.bttsYes };
     if (pick === "no") return { marketKey: canonicalMarkets.bttsNo, pickKey: canonicalMarkets.bttsNo };

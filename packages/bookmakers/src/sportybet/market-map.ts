@@ -59,6 +59,19 @@ export function mapSportybetMarket(
     return { marketKey: pick, pickKey: pick };
   }
 
+  if (market === "draw no bet") {
+    const p = normaliseLabel(pickLabel);
+    if (p.includes("home")) return { marketKey: "DNB:HOME", pickKey: "DNB:HOME" };
+    if (p.includes("away")) return { marketKey: "DNB:AWAY", pickKey: "DNB:AWAY" };
+  }
+
+  if (market === "asian handicap") {
+    const line = specifier?.match(/hcp=(-?\d+(?:\.\d+)?)/)?.[1];
+    const p = normaliseLabel(pickLabel);
+    const side = p.includes("home") ? "HOME" : p.includes("away") ? "AWAY" : null;
+    if (line && side) return { marketKey: `AH:${line}:${side}`, pickKey: `AH:${line}:${side}` };
+  }
+
   if (market.includes("both teams to score") || market === "btts") {
     const p = normaliseLabel(pickLabel);
     if (p.includes("yes")) return { marketKey: canonicalMarkets.bttsYes, pickKey: canonicalMarkets.bttsYes };

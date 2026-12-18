@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Ratings for 8 leagues synced (England, Scotland, Spain, Italy, Germany, France, Netherlands, Portugal) and first-half Over/Under markets now map to HT keys and use the half-time matrix.
-- Currently working on: more bookmaker market coverage and the SSE progress stream. Dev server is running on http://localhost:3000.
+- Last completed step: Market maps widened (Draw No Bet for all three bookmakers, Asian handicap for Sportybet when the specifier has `hcp=`), and the SSE progress endpoint `GET /api/v1/analyses/:id/stream` is implemented.
+- Currently working on: connecting the SSE stream to the analysis UI and more league data. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -144,6 +144,13 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] More market maps and SSE stream
+- What changed: Draw No Bet mapped for Sportybet, BetKing and Bet9ja. Sportybet Asian handicap mapped when the specifier carries `hcp=`. Added `GET /api/v1/analyses/:id/stream` (SSE progress, heartbeat, complete and error events, 60 second cap, owner or guest check). Added tests for the new market mappings.
+- Files touched: `packages/bookmakers/src/{sportybet,betking,bet9ja}/market-map{,.test}.ts`, `apps/web/app/api/v1/analyses/[id]/stream/route.ts`.
+- Verified: typecheck, lint and all tests pass (37 engine, 16 bookmaker).
+- Not done yet: the UI does not consume the stream yet, since analysis runs synchronously.
+- Approved by owner: yes
 
 ### [18 December 2026] More leagues and half-time markets
 - What changed: Synced ratings for esp.1, ita.1, ger.1, fra.1, ned.1 and por.1 (on top of eng.1 and sco.1). Sportybet first-half Over/Under now maps to `HT:OU:{line}:{side}`, and the engine derives it from the half-time matrix (`deriveHalfTimeMarket`). Added engine and bookmaker tests.
