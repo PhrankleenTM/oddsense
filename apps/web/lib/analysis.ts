@@ -1,5 +1,6 @@
 import { analysisEvents, analyses, fixtures, legAnalyses, leagues, predictionLog, slipLegs, teamRatings, teams } from "@oddsense/db";
 import {
+  applyContext,
   clampProbability,
   derive1x2,
   deriveHalfTimeMarket,
@@ -127,6 +128,7 @@ export async function runAnalysis(analysisId: string) {
       const matrix = scorelineMatrix(lh, la, rho);
       let finalMatrix = matrix;
       let h2hSummary: { n: number; homeWins: number; draws: number; awayWins: number } | null = null;
+      let restSummary: { home?: number; away?: number } | null = null;
 
       try {
         const [league] = await db.select().from(leagues).where(eq(leagues.id, fixture!.league_id)).limit(1);
@@ -148,6 +150,26 @@ export async function runAnalysis(analysisId: string) {
             fetchTeam(awayTeam.provider_id),
           ]);
           const awayIds = new Set(awayGames.map((g) => g.providerId));
+
+          const kickoffMs = leg.kickoff_at ? new Date(leg.kickoff_at).getTime() : null;
+          const restFor = (games: ProviderFixture[], teamId: string) => {
+            if (!kickoffMs) return undefined;
+            const past = games
+              .filter((g) => (g.homeTeam.id === teamId || g.awayTeam.id === teamId) && new Date(g.kickoffAt).getTime() < kickoffMs)
+              .map((g) => new Date(g.kickoffAt).getTime())
+              .sort((a, b) => b - a);
+            return past[0] ? (kickoffMs - past[0]) / 86_400_000 : undefined;
+          };
+          const restHome = restFor(homeGames, homeTeam.provider_id);
+          const restAway = restFor(awayGames, awayTeam.provider_id);
+          restSummary = { home: restHome, away: restAway };
+          if (restHome !== undefined || restAway !== undefined) {
+            const ctx = applyContext(lh, la, { restDaysHome: restHome, restDaysAway: restAway });
+            if (ctx.lambdaHome !== lh || ctx.lambdaAway !== la) {
+              finalMatrix = scorelineMatrix(ctx.lambdaHome, ctx.lambdaAway, rho);
+            }
+          }
+
           const meetings = homeGames
             .filter((g) => awayIds.has(g.providerId) && g.homeGoals !== undefined && g.awayGoals !== undefined)
             .slice(0, 10);
@@ -165,7 +187,7 @@ export async function runAnalysis(analysisId: string) {
               else awayWins++;
             }
             h2hSummary = { n: meetings.length, homeWins, draws, awayWins };
-            finalMatrix = rescaleTo1x2(matrix, h2hAdjust1x2(derive1x2(matrix), h2hSummary));
+            finalMatrix = rescaleTo1x2(finalMatrix, h2hAdjust1x2(derive1x2(finalMatrix), h2hSummary));
           }
         }
       } catch {
@@ -200,7 +222,7 @@ export async function runAnalysis(analysisId: string) {
             verdict,
             reason,
             risk_flags: grade === "C" ? ["THIN_DATA"] : [],
-            evidence: { source: "team_ratings", lambdaHome: lh.toFixed(3), lambdaAway: la.toFixed(3), matches: minMatches, h2h: h2hSummary },
+            evidence: { source: "team_ratings", lambdaHome: lh.toFixed(3), lambdaAway: la.toFixed(3), matches: minMatches, h2h: h2hSummary, rest: restSummary },
           })
           .onConflictDoNothing();
 

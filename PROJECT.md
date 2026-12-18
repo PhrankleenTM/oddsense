@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Head-to-head enrichment added to per-leg analysis (ESPN team results, orientation-normalised, shrunk with the engine's H2H adjustment, applied by rescaling the scoreline matrix). On the Aberdeen vs Celtic sample there were fewer than 3 meetings, so it honestly skipped the adjustment.
-- Currently working on: the other group A factors (rest days, motivation, travel, altitude) and the new-code export. Dev server is running on http://localhost:3000.
+- Last completed step: Rest-day adjustment added to per-leg analysis (from cached ESPN team results), alongside the H2H enrichment. Motivation, travel and altitude are not available from the free provider, so they are documented as gaps instead of faked.
+- Currently working on: the new-code export (requires capturing each bookmaker's bet-slip creation calls). Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -144,6 +144,13 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] Rest day adjustment
+- What changed: For rated legs, the analysis computes each team's days since their last match from the cached ESPN results and applies the engine context rule (a team with under 3 rest days against an opponent with over 5 gets a 2% scoring penalty). The rest days are stored in the leg evidence.
+- Files touched: `apps/web/lib/analysis.ts`.
+- Verified: typecheck and lint pass.
+- Not done yet: motivation, travel and altitude, which the free provider does not expose.
+- Approved by owner: yes
 
 ### [18 December 2026] Head to head enrichment
 - What changed: When a leg is matched and rated, the analysis fetches both teams' past results from ESPN (cached per analysis), finds their meetings, normalises home/away orientation, computes home wins, draws and away wins, and applies the engine's shrunk H2H adjustment to 1X2 before rescaling the scoreline matrix. The record is stored in the leg evidence. It is skipped when there are fewer than 3 meetings.
