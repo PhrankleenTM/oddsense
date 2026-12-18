@@ -10,7 +10,7 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Open Graph share image (verified, 1200x630 PNG), the `/track-record` page and its public API (previously a 404 from the header link), and the admin Payments and Jobs panels. Settlement cron is live.
+- Last completed step: Public methodology page and API, cut API (`POST /api/v1/analyses/:id/cut`, `GET .../frontier`), and lock/exclude controls with a Run cut action on the results screen.
 - Currently working on: nothing, waiting for the next direction. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
@@ -144,6 +144,12 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] Methodology page and cut API
+- What changed: `/how-it-works` and `/api/v1/public/methodology` explain the method in plain language. `POST /api/v1/analyses/:id/cut` runs the optimizer on stored leg probabilities, stores a `cuts` row, records a CUT usage entry and returns the enriched result. `GET /api/v1/analyses/:id/cut?mode=` returns the frontier. The results screen now has per-leg Lock and Out toggles plus a Run cut button showing kept legs, odds, chance and lift.
+- Files touched: `apps/web/app/how-it-works/page.tsx`, `apps/web/app/api/v1/public/methodology/route.ts`, `apps/web/app/api/v1/analyses/[id]/cut/route.ts`, `apps/web/components/results-view.tsx`.
+- Verified: frontier returned 7 points and a cut to 2.0 odds kept 3 legs at 2.067 odds with 51.9% chance. Typecheck and lint pass.
+- Approved by owner: yes
 
 ### [18 December 2026] OG images, track record page, admin payments and jobs
 - What changed: Share links now generate a 1200x630 Open Graph image with the brand mark, joint chance, total odds, leg count and disclaimer (`/api/v1/public/s/[slug]/og`, `next/og`, bundled Archivo Black font). Added the public `/track-record` page and `/api/v1/public/track-record` (honest empty state until predictions settle). Added read-only admin Payments and Jobs panels plus nav entries.

@@ -27,6 +27,16 @@ export interface FrontierPoint {
   legIds: string[];
 }
 
+export interface CutResponse {
+  totalOdds: number;
+  jointProbability: number;
+  lift: number;
+  reachedTarget: boolean;
+  notes: string[];
+  kept: { legId: string }[];
+  dropped: { legId: string; reason: string }[];
+}
+
 export type Mode = "SAFEST" | "BALANCED" | "VALUE";
 
 export interface ResultsSummary {
@@ -62,6 +72,10 @@ export function ResultsView({
   const [sharing, setSharing] = useState(false);
   const [trackedId, setTrackedId] = useState<string | null>(null);
   const [tracking, setTracking] = useState(false);
+  const [locked, setLocked] = useState<Set<string>>(new Set());
+  const [excluded, setExcluded] = useState<Set<string>>(new Set());
+  const [cut, setCut] = useState<CutResponse | null>(null);
+  const [cutting, setCutting] = useState(false);
   const points = frontiers[mode];
   const [index, setIndex] = useState(points.length - 1);
 
@@ -86,7 +100,10 @@ export function ResultsView({
   }
 
   const point = points[index] ?? points[points.length - 1];
-  const keptIds = useMemo(() => new Set(point?.legIds ?? []), [point]);
+  const keptIds = useMemo(
+    () => new Set(cut ? cut.kept.map((k) => k.legId) : point?.legIds ?? []),
+    [cut, point],
+  );
   const originalJoint = summary.jointProbability ?? 0;
   const lift = point && originalJoint > 0 ? point.jointProbability / originalJoint : 0;
   const chance = point ? formatChance(point.jointProbability) : null;
@@ -108,6 +125,54 @@ export function ResultsView({
       }
     });
     setIndex(best);
+  }
+
+  function toggleLock(id: string) {
+    setCut(null);
+    setLocked((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+    setExcluded((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+  }
+
+  function toggleExclude(id: string) {
+    setCut(null);
+    setExcluded((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+    setLocked((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+  }
+
+  async function runCut() {
+    if (!point) return;
+    setCutting(true);
+    const res = await fetch(`/api/v1/analyses/${analysisId}/cut`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        targetMin: point.totalOdds,
+        mode,
+        lockLegIds: [...locked],
+        excludeLegIds: [...excluded],
+      }),
+    });
+    const json = await res.json();
+    setCutting(false);
+    if (res.ok) setCut(json.data);
   }
 
   return (
@@ -215,6 +280,26 @@ export function ResultsView({
             </div>
           </div>
         )}
+
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => void runCut()}
+            disabled={cutting || !point}
+            className="h-10 rounded-sm bg-primary px-4 text-sm font-semibold text-primary-fg disabled:opacity-60"
+          >
+            {cutting ? "Cutting" : "Run cut"}
+          </button>
+          {cut && (
+            <p className="text-xs text-muted">
+              <span className="font-mono font-bold tabular text-text">{cut.kept.length} legs</span> at{" "}
+              <span className="font-mono font-bold tabular text-text">{cut.totalOdds.toFixed(2)}</span> odds,{" "}
+              <span className="font-mono font-bold tabular text-keep">{(cut.jointProbability * 100).toFixed(1)}%</span> chance,{" "}
+              <span className="font-mono font-bold tabular text-primary">{cut.lift.toFixed(1)}x</span> lift
+              {!cut.reachedTarget && cut.notes.includes("TARGET_ABOVE_SLIP") ? " (target above slip)" : ""}
+            </p>
+          )}
+        </div>
       </section>
 
       <section className="rounded-lg border border-line bg-surface">
@@ -249,6 +334,32 @@ export function ResultsView({
                     <ProbabilityMeter p={leg.pFinal ?? 0} verdict={leg.verdict} />
                   </div>
                   <VerdictChip verdict={leg.verdict} />
+                  {leg.verdict !== "NA" && (
+                    <div className="flex shrink-0 gap-1">
+                      <button
+                        type="button"
+                        onClick={() => toggleLock(leg.legId)}
+                        aria-pressed={locked.has(leg.legId)}
+                        className={cn(
+                          "rounded-sm border px-1.5 py-0.5 text-[10px] font-bold uppercase",
+                          locked.has(leg.legId) ? "border-primary bg-primary/10 text-primary" : "border-line text-muted",
+                        )}
+                      >
+                        Lock
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleExclude(leg.legId)}
+                        aria-pressed={excluded.has(leg.legId)}
+                        className={cn(
+                          "rounded-sm border px-1.5 py-0.5 text-[10px] font-bold uppercase",
+                          excluded.has(leg.legId) ? "border-cut bg-cut/10 text-cut" : "border-line text-muted",
+                        )}
+                      >
+                        Out
+                      </button>
+                    </div>
+                  )}
                 </div>
                 {leg.reason && <p className="mt-2 text-xs leading-relaxed text-muted">{leg.reason}</p>}
               </li>
