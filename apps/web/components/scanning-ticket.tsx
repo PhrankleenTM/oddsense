@@ -84,8 +84,9 @@ export function ScanningTicket() {
 
         <g clipPath={`url(#${clipId})`}>
           <g className="scan-line">
-            <rect x="2" y="0" width="316" height="2" fill="var(--accent)" opacity="0.35" transform="translate(0, -4)" />
-            <rect x="2" y="0" width="316" height="2" fill="var(--accent)" />
+            <rect x="2" y="0" width="316" height="10" fill="var(--accent)" opacity="0.14" />
+            <rect x="2" y="0" width="316" height="3" fill="var(--accent)" opacity="0.45" />
+            <rect x="2" y="0" width="316" height="1.5" fill="var(--accent)" />
           </g>
         </g>
       </svg>

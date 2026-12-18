@@ -142,6 +142,12 @@ pnpm test
 
 ## 14. Change Log
 
+### [18 December 2026] Scan line made more visible
+- What changed: Thicker Volt scan line with a soft glow and trail, 2.2s per direction, and the scanning panel now stays on screen for at least 1.6 seconds so a fast response cannot hide it.
+- Files touched: `apps/web/components/scanning-ticket.tsx`, `apps/web/components/slip-import.tsx`, `apps/web/app/globals.css`.
+- Verified: Playwright sampling shows the line moving (translateY 6 to 105 within 1.2s). Screenshots confirm it crosses the ticket.
+- Approved by owner: yes
+
 ### [18 December 2026] Ticket scan animation, top to bottom and back
 - What changed: The scanning animation is now a proper ticket silhouette (rounded outline with side notches, dashed tear line and stub) drawn in SVG. The Volt scan line sweeps from top to bottom, then back up on alternate cycles. Reduced motion still disables it.
 - Files touched: `apps/web/components/scanning-ticket.tsx`, `apps/web/app/globals.css`.

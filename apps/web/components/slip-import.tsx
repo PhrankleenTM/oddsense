@@ -73,6 +73,7 @@ export function SlipImport({ context }: { context: "guest" | "app" }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!code.trim()) return;
+    const startedAt = Date.now();
     setBusy(true);
     setError(null);
     setResult(null);
@@ -107,6 +108,8 @@ export function SlipImport({ context }: { context: "guest" | "app" }) {
     } catch {
       setError("Network problem. Check your connection and try again.");
     } finally {
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < 1600) await new Promise((resolve) => setTimeout(resolve, 1600 - elapsed));
       setBusy(false);
     }
   }
