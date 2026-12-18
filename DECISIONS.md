@@ -2,6 +2,12 @@
 
 Newest first. One entry per milestone or notable choice.
 
+## 18 December 2026 - M4 choices
+- Fitting uses averaged gradients per iteration, because the raw summed gradient at learning rate 0.05 diverged on synthetic data.
+- Attack ratings are recentred to sum to zero after every iteration, moving the mean into `mu` so lambdas do not change.
+- The rho parameter is picked by a 0.01 grid search over [-0.2, 0.2] after the gradient steps.
+- The backtest harness takes a CSV path as an argument and compares the model with the de-vigged B365 market.
+
 ## 18 December 2026 - M3 choices
 - Matching is a pure function over candidate fixtures, so it can be unit tested without the provider.
 - Youth, women and reserve markers must match exactly before names are compared.

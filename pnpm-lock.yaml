@@ -130,6 +130,10 @@ importers:
         version: 2.1.9(@types/node@22.20.8)(lightningcss@1.33.0)
 
   packages/engine:
+    dependencies:
+      '@oddsense/shared':
+        specifier: workspace:^
+        version: link:../shared
     devDependencies:
       tsx:
         specifier: ^4.19.0

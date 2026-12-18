@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: M3 part 1: team-name normalisation, fixture matching algorithm with tests, API-Football provider adapter, fixture search and manual match endpoints, and a fix-match UI.
-- Currently working on: M3 needs a real API-Football account and key to verify provider calls, sync jobs and automatic matching. Dev server is running on http://localhost:3000.
+- Last completed step: M4 part 1: core probability engine (Dixon-Coles fitting, scoreline matrix, market derivations, form and context adjustments, H2H shrinkage, de-vigging and blending, slip metrics, verdicts) with 28 unit tests and a backtest harness.
+- Currently working on: M4 needs a historical results CSV to produce a backtest report. M3 still needs the API-Football key. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -142,6 +142,13 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] M4 part 1: probability engine
+- What changed: `packages/engine` now has the Dixon-Coles model (time-decayed weighted fit, L2 regularisation, rho grid search, zero-sum attacks), the scoreline matrix with the low-score correction, market derivations (1X2, DC, DNB, OU, BTTS, AH with quarter lines, EH, TT, HT, CS), matrix rescaling by iterative proportional fitting, form and context adjustments, shrunk H2H adjustments, power-method de-vigging, log-odds blending by grade, slip metrics and verdict thresholds. Added `scripts/backtest.ts`, which reads a football-data.co.uk CSV and prints Brier, log loss, RPS and a calibration table against the market baseline.
+- Files touched: `packages/engine/src/{config,matrix,ratings,adjust,market,metrics,index}.ts` and 4 test files, `packages/engine/scripts/backtest.ts`, `packages/engine/package.json`.
+- Verified: typecheck, lint and 28 engine tests pass.
+- Not done yet: running the backtest on real data, persisting fitted ratings to `team_ratings`, and calibration maps after 1,000 settled legs.
+- Approved by owner: yes
 
 ### [18 December 2026] M3 part 1: matching engine and provider adapter
 - What changed: Team-name normalisation (diacritics, suffixes, expansions, youth/women/reserve markers kept apart), trigram and token-set similarity, and the fixture matching algorithm from PRD 9.4 (kickoff window, swapped teams, alias hits, confidence bands). API-Football provider adapter with fixtures, search, H2H, injuries and odds calls plus a daily call budget guard. Web: fixture search and manual match endpoints, fixture upsert helper, and a Fix match panel on the slip review page.
