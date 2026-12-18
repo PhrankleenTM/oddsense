@@ -142,6 +142,11 @@ pnpm test
 
 ## 14. Change Log
 
+### [18 December 2026] Ticket scan animation, top to bottom and back
+- What changed: The scanning animation is now a proper ticket silhouette (rounded outline with side notches, dashed tear line and stub) drawn in SVG. The Volt scan line sweeps from top to bottom, then back up on alternate cycles. Reduced motion still disables it.
+- Files touched: `apps/web/components/scanning-ticket.tsx`, `apps/web/app/globals.css`.
+- Approved by owner: yes
+
 ### [18 December 2026] M2 part 4: Bet9ja verified
 - What changed: Captured the live Bet9ja mobile site with Playwright (headed Chromium, since headless is blocked) and found the coupon gateway. Bet9ja adapter implemented against `GET https://coupon.bet9ja.com/mobile/feapi/CouponAjax/GetBookABetCoupon?couponCode=...` with the required Referer and Origin headers. Parses `D.O` selections (event, league, odds, kickoff, market, pick). Error code 333 maps to `CODE_NOT_FOUND`. Market map rejects combo, half-time and enhanced markets. Saved a trimmed fixture and added unit tests.
 - Files touched: `packages/bookmakers/src/bet9ja/*`, `packages/bookmakers/src/{http,registry}.ts`, `packages/bookmakers/src/pending.ts` (deleted), `packages/bookmakers/__fixtures__/bet9ja-6665brs.json`, `scripts/capture-bet9ja.mjs` (new), root `package.json` (Playwright dev dependency).

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 const messages = [
   "Reading your slip",
@@ -13,6 +13,9 @@ const messages = [
 
 export function ScanningTicket() {
   const [index, setIndex] = useState(0);
+  const id = useId().replace(/:/g, "");
+  const maskId = `ticket-notches-${id}`;
+  const clipId = `ticket-clip-${id}`;
 
   useEffect(() => {
     const timer = setInterval(() => setIndex((i) => (i + 1) % messages.length), 1400);
@@ -21,31 +24,71 @@ export function ScanningTicket() {
 
   return (
     <div className="rounded-lg border border-line bg-surface p-5" role="status" aria-live="polite">
-      <div className="relative mx-auto h-[150px] w-full max-w-[320px] overflow-hidden rounded-md border border-line bg-bg p-5">
-        <span aria-hidden className="absolute -left-2.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-surface" />
-        <span aria-hidden className="absolute -right-2.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-surface" />
+      <svg
+        viewBox="0 0 320 150"
+        role="img"
+        aria-label="Scanning your slip"
+        className="mx-auto block h-[150px] w-full max-w-[320px]"
+      >
+        <defs>
+          <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="150">
+            <rect width="320" height="150" fill="#fff" />
+            <circle cx="4" cy="75" r="9" fill="#000" />
+            <circle cx="316" cy="75" r="9" fill="#000" />
+          </mask>
+          <clipPath id={clipId}>
+            <rect x="2" y="2" width="316" height="146" rx="14" />
+          </clipPath>
+        </defs>
 
-        <div aria-hidden className="space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="h-2.5 w-24 rounded-full bg-line" />
-            <span className="h-5 w-12 rounded-full bg-line/70" />
-          </div>
-          <div className="border-t border-dashed border-line" />
-          {[0, 1, 2].map((row) => (
-            <div key={row} className="flex items-center justify-between gap-3">
-              <span className="h-2 rounded-full bg-line" style={{ width: `${68 - row * 12}%` }} />
-              <span className="h-2 w-8 rounded-full bg-line/70" />
-            </div>
+        <g mask={`url(#${maskId})`}>
+          <rect x="2" y="2" width="316" height="146" rx="14" fill="var(--surface)" stroke="var(--line)" strokeWidth="2" />
+        </g>
+
+        <g aria-hidden>
+          <rect x="24" y="20" width="86" height="8" rx="4" fill="var(--line)" />
+          <rect x="24" y="34" width="52" height="6" rx="3" fill="var(--line)" opacity="0.6" />
+          <rect x="254" y="20" width="42" height="18" rx="9" fill="var(--accent)" opacity="0.22" />
+          <text x="275" y="33" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--accent-fg)" fontFamily="var(--font-mono)">
+            18+
+          </text>
+
+          <line x1="24" y1="52" x2="296" y2="52" stroke="var(--line)" strokeDasharray="4 5" />
+
+          <line x1="238" y1="14" x2="238" y2="136" stroke="var(--line)" strokeDasharray="4 5" />
+
+          {[66, 84, 102].map((y, i) => (
+            <g key={y}>
+              <circle cx="28" cy={y} r="3" fill="var(--line)" />
+              <rect x="38" y={y - 3} width={120 - i * 22} height="6" rx="3" fill="var(--line)" />
+              <rect x="170" y={y - 6} width="42" height="12" rx="6" fill="var(--line)" opacity="0.45" />
+            </g>
           ))}
-          <div className="border-t border-dashed border-line" />
-          <div className="flex items-center justify-between">
-            <span className="h-2 w-16 rounded-full bg-line" />
-            <span className="h-4 w-20 rounded-full bg-accent/25" />
-          </div>
-        </div>
 
-        <div className="scan-line absolute inset-x-0 top-0 h-0.5 bg-accent shadow-[0_0_14px_var(--accent)]" />
-      </div>
+          <line x1="24" y1="118" x2="296" y2="118" stroke="var(--line)" strokeDasharray="4 5" />
+
+          <text x="24" y="134" fontSize="8" fill="var(--muted)" fontFamily="var(--font-sans)">
+            ODDSENSE SLIP
+          </text>
+          <text x="214" y="134" textAnchor="end" fontSize="10" fontWeight="700" fill="var(--text)" fontFamily="var(--font-mono)">
+            2,013.40
+          </text>
+
+          <text x="270" y="72" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)" fontFamily="var(--font-mono)">
+            128.4
+          </text>
+          <text x="270" y="88" textAnchor="middle" fontSize="8" fill="var(--muted)" fontFamily="var(--font-sans)">
+            target odds
+          </text>
+        </g>
+
+        <g clipPath={`url(#${clipId})`}>
+          <g className="scan-line">
+            <rect x="2" y="0" width="316" height="2" fill="var(--accent)" opacity="0.35" transform="translate(0, -4)" />
+            <rect x="2" y="0" width="316" height="2" fill="var(--accent)" />
+          </g>
+        </g>
+      </svg>
 
       <p className="mt-4 text-center text-sm font-semibold">{messages[index]}</p>
       <p className="mt-1 text-center text-xs text-muted">This usually takes a few seconds.</p>
