@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: All three bookmaker imports verified end to end: Sportybet (WRBLUE), BetKing (412T5V) and Bet9ja (6665BRS).
-- Currently working on: nothing, waiting for approval to start M3 (football data and fixture matching). Dev server is running on http://localhost:3000.
+- Last completed step: M3 part 1: team-name normalisation, fixture matching algorithm with tests, API-Football provider adapter, fixture search and manual match endpoints, and a fix-match UI.
+- Currently working on: M3 needs a real API-Football account and key to verify provider calls, sync jobs and automatic matching. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -138,9 +138,17 @@ pnpm test
 - Bet9ja codes expire at the first kickoff, so the 6665BRS fixture expires 18 Dec 2026 19:30 UTC.
 - M2 acceptance wants 10 real codes per bookmaker. We have one each so far.
 - Fixture matching is not built yet (M3), so every imported leg is unmatched.
+- Automatic matching, provider sync and the manual match flow need a real API-Football key. Without it the endpoints return UPSTREAM_UNAVAILABLE.
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] M3 part 1: matching engine and provider adapter
+- What changed: Team-name normalisation (diacritics, suffixes, expansions, youth/women/reserve markers kept apart), trigram and token-set similarity, and the fixture matching algorithm from PRD 9.4 (kickoff window, swapped teams, alias hits, confidence bands). API-Football provider adapter with fixtures, search, H2H, injuries and odds calls plus a daily call budget guard. Web: fixture search and manual match endpoints, fixture upsert helper, and a Fix match panel on the slip review page.
+- Files touched: `packages/football-data/src/{normalise,match,provider,api-football,index}.ts` and tests, `apps/web/lib/{football,fixtures}.ts`, `apps/web/app/api/v1/fixtures/search/route.ts`, `apps/web/app/api/v1/slips/[id]/legs/[legId]/match/route.ts`, `apps/web/components/fix-match.tsx`, `apps/web/app/app/slips/[id]/page.tsx`.
+- Verified: typecheck, lint and tests pass (11 new football-data tests).
+- Not done yet: provider calls, league sync, automatic matching on import and admin alias review need a real API-Football key.
+- Approved by owner: yes
 
 ### [18 December 2026] Scan only after 18+ confirmation
 - What changed: The 18+ check now happens before the busy state starts, so clicking "Analyse my slip" without the checkbox shows only the error "Confirm the 18+ box first." and never the ticket animation.

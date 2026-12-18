@@ -2,6 +2,12 @@
 
 Newest first. One entry per milestone or notable choice.
 
+## 18 December 2026 - M3 choices
+- Matching is a pure function over candidate fixtures, so it can be unit tested without the provider.
+- Youth, women and reserve markers must match exactly before names are compared.
+- The API-Football adapter reads `FOOTBALL_API_KEY`, `FOOTBALL_API_BASE_URL` and `FOOTBALL_DAILY_BUDGET`, and refuses calls once the daily budget is used.
+- Manual match upserts the provider league, teams and fixture into our tables, then writes a pending team alias for admin review.
+
 ## 18 December 2026 - M2 choices
 - Playwright (dev dependency, headed Chromium) is used only to capture bookmaker network traffic. Headless Chromium is blocked by Bet9ja.
 - Bet9ja coupon API: `https://coupon.bet9ja.com/mobile/feapi/CouponAjax/GetBookABetCoupon`, with Referer and Origin set to sports.bet9ja.com.

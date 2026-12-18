@@ -4,6 +4,7 @@ import { CircleCheck, CircleHelp, CircleX, Scissors } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import { FixMatch } from "@/components/fix-match";
 
 export default async function SlipReviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -63,6 +64,7 @@ export default async function SlipReviewPage({ params }: { params: Promise<{ id:
                     <><CircleX size={11} aria-hidden /> Unmatched game</>
                   )}
                 </p>
+                {!leg.fixture_id && <FixMatch slipId={slip.id} legId={leg.id} defaultQuery={leg.home_raw} />}
               </div>
               <span className="shrink-0 font-mono text-sm font-bold tabular">{Number(leg.odds).toFixed(2)}</span>
             </li>
