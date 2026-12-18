@@ -1,7 +1,9 @@
 import { Activity, Percent, Scissors, ShieldCheck, Swords, Ticket } from "lucide-react";
+import Link from "next/link";
 import { ImportBox } from "@/components/import-box";
 import { LogoMark } from "@/components/logo-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { getSession } from "@/lib/session";
 
 const steps = [
   {
@@ -21,7 +23,9 @@ const steps = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const session = await getSession();
+
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[1120px] flex-col px-4 sm:px-6">
       <header className="flex items-center justify-between py-5">
@@ -29,10 +33,21 @@ export default function HomePage() {
           <LogoMark size={30} />
           <span className="font-display text-xl font-bold lowercase tracking-tight">oddsense</span>
         </a>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <a href="/track-record" className="hidden text-sm font-semibold text-muted hover:text-text sm:block">
             Track record
           </a>
+          {!session && (
+            <Link href="/login" className="rounded-sm px-3 py-2 text-sm font-semibold text-muted transition-colors hover:text-text">
+              Sign in
+            </Link>
+          )}
+          <Link
+            href={session ? "/app" : "/signup"}
+            className="rounded-sm bg-primary px-3 py-2 text-sm font-semibold text-primary-fg transition-colors hover:bg-primary-hover"
+          >
+            {session ? "Open app" : "Get started"}
+          </Link>
           <ThemeToggle />
         </div>
       </header>

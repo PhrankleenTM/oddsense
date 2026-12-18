@@ -145,6 +145,12 @@ pnpm test
 
 ## 14. Change Log
 
+### [18 December 2026] Sign in entry on the landing page
+- What changed: The landing header now shows "Sign in" and "Get started" (or "Open app" when signed in), next to the theme toggle.
+- Files touched: `apps/web/app/page.tsx`.
+- Verified: page renders with both links, typecheck and lint pass.
+- Approved by owner: yes
+
 ### [18 December 2026] M6 part 1: analysis pipeline and results screen
 - What changed: `runAnalysis` loads a slip, derives per-leg probabilities, writes `leg_analyses` and progress events, and completes the analysis row with joint probability, total odds and expected legs lost. Without team ratings it uses the bookmaker's implied price (1 / odds) with grade C and a THIN_DATA flag, which the PRD allows as the market-implied fallback. Added `POST /api/v1/slips/:id/analyze` (ownership, age, cool off, daily quota, guest limit, 30 minute reuse) and `GET /api/v1/analyses/:id`. Added the results view with summary card, verdict chips, probability meters, grade badges and a live cut slider over precomputed frontiers for all three modes. The slip review page now has a working Analyse button.
 - Files touched: `apps/web/lib/analysis.ts`, `apps/web/app/api/v1/slips/[id]/analyze/route.ts`, `apps/web/app/api/v1/analyses/[id]/route.ts`, `apps/web/app/app/analyses/[id]/page.tsx`, `apps/web/components/{results-view,verdict,analyse-button}.tsx`, `apps/web/app/app/slips/[id]/page.tsx`, `apps/web/package.json`.
