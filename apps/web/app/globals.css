@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --bg: #F4F6FB;
+  --surface: #FFFFFF;
+  --elevated: #FFFFFF;
+  --line: #DDE3F0;
+  --text: #0B1020;
+  --muted: #4A5675;
+  --primary: #3F5FFF;
+  --primary-hover: #364FD6;
+  --primary-fg: #FFFFFF;
+  --link: #3F5FFF;
+  --accent: #D2FF4A;
+  --accent-fg: #070B14;
+  --keep: #0B7A5C;
+  --maybe: #8A5200;
+  --cut: #C22A44;
+  --info: #3F5FFF;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --shadow-card: 0 1px 2px rgb(11 16 32 / 0.06), 0 8px 24px rgb(11 16 32 / 0.06);
+}
+
+.dark {
+  --bg: #070B14;
+  --surface: #0D1321;
+  --elevated: #151D30;
+  --line: #25304A;
+  --text: #E8ECF6;
+  --muted: #8B97B5;
+  --primary: #3F5FFF;
+  --primary-hover: #364FD6;
+  --primary-fg: #FFFFFF;
+  --link: #6C8BFF;
+  --accent: #D2FF4A;
+  --accent-fg: #070B14;
+  --keep: #2DD4A0;
+  --maybe: #FFB547;
+  --cut: #FF5D73;
+  --info: #6C8BFF;
+  --shadow-card: 0 0 0 1px #25304A, 0 12px 32px rgb(0 0 0 / 0.35);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-link: var(--link);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-keep: var(--keep);
+  --color-maybe: var(--maybe);
+  --color-cut: var(--cut);
+  --color-info: var(--info);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --font-display: var(--font-display), system-ui, sans-serif;
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans), system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

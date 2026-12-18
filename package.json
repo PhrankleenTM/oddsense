@@ -1,0 +1,23 @@
+{
+  "name": "oddsense",
+  "private": true,
+  "packageManager": "pnpm@10.0.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @oddsense/web dev",
+    "build": "pnpm --filter @oddsense/web build",
+    "start": "pnpm --filter @oddsense/web start",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "backtest": "pnpm --filter @oddsense/engine backtest"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
+  }
+}

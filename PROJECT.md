@@ -1,0 +1,143 @@
+# Oddsense
+
+> Read this file first. It describes the whole project and where work stopped.
+
+## 1. Overview
+Oddsense is a football betting slip analytics web app for Nigerian bettors. A user pastes a booking code from Sportybet, Bet9ja or BetKing. Oddsense fetches the legs, matches each game to a real fixture, estimates the true probability of every leg with a statistical model, and cuts the slip down to a target total odds using the legs most likely to win. It is an information and analytics service. It does not accept bets or handle money for betting.
+
+Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (stored outside the project for now), plus `AGENT-CONFIG.md` (the owner's working rules).
+
+## 2. Current Status
+- Stage: Building
+- Last updated: 18 December 2026
+- Last completed step: M0 complete and verified: `pnpm install`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` all pass, `pnpm dev` serves the landing page and `/api/health`.
+- Currently working on: nothing, waiting for approval to start M1 (database and auth).
+
+## 3. Next Steps
+1. M0 Scaffold: monorepo, tooling, CI, env validation, design tokens, base layout, health endpoint.
+2. M1 Database and auth.
+3. M2 Bookmaker adapters and import.
+
+## 4. Tech Stack
+| Part | Choice | Notes |
+|------|--------|-------|
+| Framework | Next.js 15 (App Router), TypeScript strict | One deployable, API under `/api/v1` |
+| UI | Tailwind CSS v4, shadcn/ui, Lucide icons | Tokens from BRANDING.md |
+| Database | PostgreSQL on Neon | `pg_trgm`, `pgcrypto` |
+| ORM | Drizzle ORM plus drizzle-kit | Schema from PRD section 10 |
+| Cache and jobs | Upstash Redis, Inngest | Import cache, rate limits, pipeline |
+| Auth | Better Auth | Email, Google, optional phone OTP |
+| Payments | Paystack | Webhooks are the source of truth |
+| LLM | Anthropic Claude API behind `LlmClient` | Bounded adjustments only |
+| Football data | API-Football (API-Sports) | Sportmonks as alternative |
+| Tests | Vitest, Playwright | Engine coverage above 90% |
+| Package manager | pnpm workspaces | |
+
+## 5. Folder Structure
+```
+OddSense/
+  .github/workflows/ci.yml   CI: install, typecheck, lint, test
+  .opencode/                 agent and skill config (local)
+  apps/
+    web/                     Next.js 15 app
+      app/                   layout, landing page, globals.css, fonts.ts
+      app/api/health/        health route
+      components/            logo mark, theme toggle, import box shell
+      lib/                   env validation, cn helper
+  packages/
+    shared/                  enums and constants (bookmakers, verdicts, risk flags)
+    engine/                  probability engine (stub, M4)
+    bookmakers/              adapter interface (M2)
+    football-data/           provider interface (M3)
+    llm/                     LlmClient interface (M5)
+    db/                      Drizzle schema and helpers (M1, stub)
+  DECISIONS.md               choices per milestone
+  PROJECT.md                 this file
+  .env.example               env var names only
+  pnpm-workspace.yaml
+  tsconfig.base.json
+```
+
+## 6. Features
+| Feature | Status (Not started / In progress / Done) | Where it lives |
+|---------|------------------------------------------|----------------|
+| Slip import (3 bookmakers) | Not started | M2 |
+| Fixture matching | Not started | M3 |
+| Probability engine | Not started | M4 |
+| AI reasoning layer | Not started | M5 |
+| Analysis pipeline and results UI | Not started | M6 |
+| Cut optimizer | Not started | M7 |
+| Billing and entitlements | Not started | M8 |
+| Tracker and track record | Not started | M9 |
+| Admin and compliance | Not started | M10 |
+
+## 7. Database
+Neon Postgres project created on 18 December 2026.
+- Neon project: `Oddsense`, id `billowing-queen-48994163`, region `aws-eu-west-2` (London), Postgres 17.
+- Default database: `neondb` (connection string kept out of this file, see `.env.local` once M0 starts).
+Planned schema is PRD section 10 (users, slips, slip_legs, analyses, leg_analyses, fixtures, cuts, tracked_slips, prediction_log, billing tables and more). Not migrated yet.
+
+## 8. API / Routes
+Not created yet. Planned API is PRD section 11.
+
+## 9. Environment Variables
+Names only. Full list is in PRD section 6.4.
+- `DATABASE_URL`: Postgres connection
+- `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`: Redis
+- `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`: auth
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: Google sign in
+- `PAYSTACK_SECRET_KEY`, `PAYSTACK_PUBLIC_KEY`: payments
+- `ANTHROPIC_API_KEY`, `LLM_MODEL`: AI layer
+- `FOOTBALL_API_KEY`, `FOOTBALL_API_BASE_URL`, `FOOTBALL_DAILY_BUDGET`: football data
+- `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY`: background jobs
+- `RESEND_API_KEY`: email
+- `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`: object storage
+- `SENTRY_DSN`, `NEXT_PUBLIC_POSTHOG_KEY`: monitoring
+- `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_APP_URL`: app identity
+- `CRON_SECRET`, `IP_HASH_SALT`: cron and privacy
+
+## 10. How to Run
+Requires Node 20 or newer and pnpm (installed globally on this machine with `npm install -g pnpm`; corepack is not bundled with Node 26).
+
+```
+pnpm install
+pnpm dev        # http://localhost:3000
+pnpm build
+pnpm typecheck
+pnpm lint
+pnpm test
+```
+
+## 11. Decisions
+- 18 December 2026: Build in `C:\Users\DELL\Desktop\OddSense` (owner confirmed).
+- 18 December 2026: Name is Oddsense (owner confirmed).
+- 18 December 2026: Follow `AGENT-CONFIG.md` rules, which take priority over PRD wording when they conflict.
+
+## 12. Open Questions
+1. Owner needs to create accounts and keys for: Upstash, Inngest, Paystack, Anthropic, API-Football, Resend, Vercel (and optionally R2, Sentry, PostHog, Google OAuth).
+2. Exact start date and pace for the milestones.
+
+## 13. Known Issues
+None yet.
+
+## 14. Change Log
+
+### [18 December 2026] M0 scaffold files
+- What changed: Created the pnpm monorepo, Next.js 15 web app shell (landing page, dark and light theme, design tokens from BRANDING.md, fonts, health endpoint, env validation), the six workspace packages as stubs, CI workflow, `.env.example`, `.npmrc`, `.gitignore`, `tsconfig.base.json` and `DECISIONS.md`.
+- Files touched: see folder structure above.
+- Approved by owner: yes
+
+### [18 December 2026] M0 verified
+- What changed: Installed pnpm globally (corepack is not available in Node 26), ran `pnpm install`, and confirmed typecheck, lint, tests, production build and the dev server all pass. Landing page and `/api/health` return 200.
+- Files touched: `package.json` (added pnpm.onlyBuiltDependencies for esbuild), `pnpm-lock.yaml` (generated).
+- Approved by owner: yes
+
+### [18 December 2026] Neon project created
+- What changed: Created Neon Postgres project `Oddsense` (id `billowing-queen-48994163`, region aws-eu-west-2, Postgres 17).
+- Files touched: `PROJECT.md`
+- Approved by owner: yes
+
+### [18 December 2026] Project initialised
+- What changed: Created `PROJECT.md` after reading the build pack.
+- Files touched: `PROJECT.md`
+- Approved by owner: yes
