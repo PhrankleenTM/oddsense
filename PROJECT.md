@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: M9 share and tracker slices plus M10 admin screens. Share links (`/s/[slug]`), tracked slips (save, list, detail), admin overview, users, aliases and bookmaker panels with audited actions are all live. 11 leagues have ratings.
-- Currently working on: settlement for tracked slips, and the remaining admin panels. Dev server is running on http://localhost:3000.
+- Last completed step: Settlement added: `settleMarket` in the engine (1X2, DC, DNB, OU, BTTS, AH with quarter lines, EH, TT, HT) with 9 tests, plus `POST /api/v1/internal/cron/settle` guarded by `CRON_SECRET`, which fetches fixture results from ESPN, settles tracked legs and closes tracked slips. Verified: the run checked 3 fixtures, settled 0 (all still upcoming), and recorded a successful `job_runs` row.
+- Currently working on: settlement on finished fixtures, Open Graph share images and the remaining admin panels. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -144,6 +144,13 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] Tracked slip settlement
+- What changed: Added `settleMarket` to the engine with push handling for whole lines, draw no bet and Asian handicaps (including quarter lines), half-time markets when a half-time score exists, and null for unsupported markets. Added the settlement cron route: it checks `CRON_SECRET`, groups pending tracked legs by fixture, fetches each result from the provider, settles legs and closes tracked slips as WON or LOST, and records a `job_runs` row.
+- Files touched: `packages/engine/src/{settle,settle.test,index}.ts`, `apps/web/app/api/v1/internal/cron/settle/route.ts`, `.env.local` (CRON_SECRET, local only).
+- Verified: 9 settlement unit tests. Live run: `{checked: 3, settled: 0, slips: 0}` and the job row was ok. Nothing settled yet because no tracked fixture has finished.
+- Not done yet: `prediction_log` settlement, alerts, and a cron scheduler (Inngest or Vercel Cron).
+- Approved by owner: yes
 
 ### [18 December 2026] Shares, tracker and admin screens
 - What changed: Public share links for analyses (`POST /api/v1/analyses/:id/share`, `GET /api/v1/public/s/:slug`, the `/s/[slug]` page with redacted data). Tracker (`POST/GET /api/v1/tracked-slips`, detail and delete, `/app/tracker` list and detail pages, Track this slip button on results). Admin area with a guarded layout and audited APIs for overview counts, user search plus suspend/role changes, alias review and bookmaker enable/circuit reset, with four admin pages.

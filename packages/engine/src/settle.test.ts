@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { settleMarket } from "./settle";
+
+describe("settleMarket", () => {
+  it("settles 1X2", () => {
+    expect(settleMarket("1X2:HOME", null, 2, 0)).toBe("WON");
+    expect(settleMarket("1X2:AWAY", null, 2, 0)).toBe("LOST");
+    expect(settleMarket("1X2:DRAW", null, 1, 1)).toBe("WON");
+  });
+
+  it("settles double chance", () => {
+    expect(settleMarket("DC:1X", null, 1, 1)).toBe("WON");
+    expect(settleMarket("DC:12", null, 1, 1)).toBe("LOST");
+    expect(settleMarket("DC:X2", null, 0, 2)).toBe("WON");
+  });
+
+  it("settles draw no bet with a push", () => {
+    expect(settleMarket("DNB:HOME", null, 1, 1)).toBe("PUSH");
+    expect(settleMarket("DNB:HOME", null, 2, 1)).toBe("WON");
+    expect(settleMarket("DNB:AWAY", null, 2, 1)).toBe("LOST");
+  });
+
+  it("settles over/under including whole-line pushes", () => {
+    expect(settleMarket("OU:2.5:OVER", null, 2, 1)).toBe("WON");
+    expect(settleMarket("OU:2.5:UNDER", null, 2, 1)).toBe("LOST");
+    expect(settleMarket("OU:3:OVER", null, 2, 1)).toBe("PUSH");
+  });
+
+  it("settles BTTS", () => {
+    expect(settleMarket("BTTS:YES", null, 1, 2)).toBe("WON");
+    expect(settleMarket("BTTS:NO", null, 1, 2)).toBe("LOST");
+  });
+
+  it("settles asian handicaps including quarter lines", () => {
+    expect(settleMarket("AH:-1:HOME", null, 2, 1)).toBe("PUSH");
+    expect(settleMarket("AH:-0.5:HOME", null, 2, 1)).toBe("WON");
+    expect(settleMarket("AH:-0.25:HOME", null, 1, 1)).toBe("LOST");
+    expect(settleMarket("AH:0.25:HOME", null, 1, 1)).toBe("WON");
+  });
+
+  it("settles team totals", () => {
+    expect(settleMarket("TT:HOME:1.5:OVER", null, 2, 0)).toBe("WON");
+    expect(settleMarket("TT:AWAY:1.5:OVER", null, 2, 1)).toBe("LOST");
+  });
+
+  it("settles half time markets only with a half time score", () => {
+    expect(settleMarket("HT:OU:0.5:OVER", null, 2, 1)).toBeNull();
+    expect(settleMarket("HT:OU:0.5:OVER", null, 2, 1, { home: 1, away: 0 })).toBe("WON");
+  });
+
+  it("returns null for unknown markets", () => {
+    expect(settleMarket("CORNERS:9.5:OVER", null, 1, 1)).toBeNull();
+  });
+});

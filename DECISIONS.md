@@ -2,6 +2,12 @@
 
 Newest first. One entry per milestone or notable choice.
 
+## 18 December 2026 - Settlement
+- Settlement uses the canonical market key from the leg and the final score from ESPN. Unsupported markets return null and stay pending.
+- Quarter-line Asian handicaps are settled as two half stakes.
+- The cron route is protected by `CRON_SECRET` and writes a `job_runs` row for every run.
+- Tracked slips become WON when every leg is WON, PUSH or VOID, otherwise LOST.
+
 ## 18 December 2026 - Shares, tracker, admin
 - Shares are public and redacted: no user data, no booking code. The slug is 8 random base62 characters.
 - Tracker saves the model probability at save time so later results can be compared against it.

@@ -5,3 +5,4 @@ export * from "./adjust";
 export * from "./market";
 export * from "./metrics";
 export * from "./optimizer";
+export * from "./settle";
