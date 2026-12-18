@@ -1,6 +1,6 @@
 "use client";
 
-import { ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { Bookmark, ShieldCheck, SlidersHorizontal, Share2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { GradeBadge, ProbabilityMeter, VerdictChip } from "./verdict";
@@ -44,11 +44,13 @@ function formatChance(p: number): { pct: string; oneIn: string } {
 }
 
 export function ResultsView({
+  analysisId,
   summary,
   legs,
   frontiers,
   disclaimer,
 }: {
+  analysisId: string;
   summary: ResultsSummary;
   legs: ResultLeg[];
   frontiers: Record<Mode, FrontierPoint[]>;
@@ -56,8 +58,32 @@ export function ResultsView({
 }) {
   const [mode, setMode] = useState<Mode>("SAFEST");
   const [sortByRisk, setSortByRisk] = useState(true);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const [trackedId, setTrackedId] = useState<string | null>(null);
+  const [tracking, setTracking] = useState(false);
   const points = frontiers[mode];
   const [index, setIndex] = useState(points.length - 1);
+
+  async function share() {
+    setSharing(true);
+    const res = await fetch(`/api/v1/analyses/${analysisId}/share`, { method: "POST" });
+    const json = await res.json();
+    setSharing(false);
+    if (res.ok) setShareUrl(json.data.url);
+  }
+
+  async function track() {
+    setTracking(true);
+    const res = await fetch("/api/v1/tracked-slips", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ analysisId }),
+    });
+    const json = await res.json();
+    setTracking(false);
+    if (res.ok) setTrackedId(json.data.id);
+  }
 
   const point = points[index] ?? points[points.length - 1];
   const keptIds = useMemo(() => new Set(point?.legIds ?? []), [point]);
@@ -230,6 +256,41 @@ export function ResultsView({
           })}
         </ul>
       </section>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => void share()}
+          disabled={sharing}
+          className="inline-flex h-10 items-center gap-2 rounded-sm border border-line bg-surface px-3 text-sm font-semibold text-muted transition-colors hover:text-text disabled:opacity-60"
+        >
+          <Share2 size={15} strokeWidth={1.75} aria-hidden />
+          {sharing ? "Creating link" : "Share this slip"}
+        </button>
+        <button
+          type="button"
+          onClick={() => void track()}
+          disabled={tracking || Boolean(trackedId)}
+          className="inline-flex h-10 items-center gap-2 rounded-sm border border-line bg-surface px-3 text-sm font-semibold text-muted transition-colors hover:text-text disabled:opacity-60"
+        >
+          <Bookmark size={15} strokeWidth={1.75} aria-hidden />
+          {trackedId ? "Tracked" : tracking ? "Saving" : "Track this slip"}
+        </button>
+        {trackedId && (
+          <a href={`/app/tracker/${trackedId}`} className="text-sm font-semibold text-link">
+            View in tracker
+          </a>
+        )}
+        {shareUrl && (
+          <input
+            readOnly
+            value={shareUrl}
+            aria-label="Share link"
+            onFocus={(e) => e.target.select()}
+            className="h-10 min-w-0 flex-1 rounded-sm border border-line bg-bg px-3 font-mono text-xs"
+          />
+        )}
+      </div>
 
       <p className="flex items-start gap-2 px-1 text-xs leading-relaxed text-muted">
         <ShieldCheck size={14} strokeWidth={1.75} aria-hidden className="mt-0.5 shrink-0" />

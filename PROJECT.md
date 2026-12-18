@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Market maps widened (Draw No Bet for all three bookmakers, Asian handicap for Sportybet when the specifier has `hcp=`), and the SSE progress endpoint `GET /api/v1/analyses/:id/stream` is implemented.
-- Currently working on: connecting the SSE stream to the analysis UI and more league data. Dev server is running on http://localhost:3000.
+- Last completed step: M9 share and tracker slices plus M10 admin screens. Share links (`/s/[slug]`), tracked slips (save, list, detail), admin overview, users, aliases and bookmaker panels with audited actions are all live. 11 leagues have ratings.
+- Currently working on: settlement for tracked slips, and the remaining admin panels. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -144,6 +144,13 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] Shares, tracker and admin screens
+- What changed: Public share links for analyses (`POST /api/v1/analyses/:id/share`, `GET /api/v1/public/s/:slug`, the `/s/[slug]` page with redacted data). Tracker (`POST/GET /api/v1/tracked-slips`, detail and delete, `/app/tracker` list and detail pages, Track this slip button on results). Admin area with a guarded layout and audited APIs for overview counts, user search plus suspend/role changes, alias review and bookmaker enable/circuit reset, with four admin pages.
+- Files touched: `apps/web/lib/admin.ts`, `apps/web/app/api/v1/{analyses/[id]/share,public/s/[slug],tracked-slips,tracked-slips/[id],admin/*}`, `apps/web/app/s/[slug]/page.tsx`, `apps/web/app/app/tracker/*`, `apps/web/app/admin/*`, `apps/web/components/{admin-actions,results-view}.tsx`, `apps/web/app/app/page.tsx`.
+- Verified: share link created and public page returned 200, tracked slip saved with 3 legs and tracker page 200, all four admin pages 200, alias approved through the API. Typecheck and lint pass.
+- Not done yet: tracked slip settlement, OG share images, payments and quota admin panels.
+- Approved by owner: yes
 
 ### [18 December 2026] More market maps and SSE stream
 - What changed: Draw No Bet mapped for Sportybet, BetKing and Bet9ja. Sportybet Asian handicap mapped when the specifier carries `hcp=`. Added `GET /api/v1/analyses/:id/stream` (SSE progress, heartbeat, complete and error events, 60 second cap, owner or guest check). Added tests for the new market mappings.

@@ -2,6 +2,12 @@
 
 Newest first. One entry per milestone or notable choice.
 
+## 18 December 2026 - Shares, tracker, admin
+- Shares are public and redacted: no user data, no booking code. The slug is 8 random base62 characters.
+- Tracker saves the model probability at save time so later results can be compared against it.
+- Admin pages live under `/admin` behind a server-side role check. Every admin mutation writes an `audit_log` row.
+- Admin mutations use small client buttons that call the JSON API and refresh the page.
+
 ## 18 December 2026 - Half-time markets
 - Half-time markets are stored with an `HT:` prefix, for example `HT:OU:2.5:UNDER`, and derived from a half-time matrix at 45% of the full match goal rate (configurable).
 - Only plain first-half Over/Under is mapped so far. Enhanced half-time markets (1UP, combos) stay unanalysable.

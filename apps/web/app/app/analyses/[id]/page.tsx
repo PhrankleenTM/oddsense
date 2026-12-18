@@ -67,6 +67,7 @@ export default async function AnalysisPage({ params }: { params: Promise<{ id: s
 
   return (
     <ResultsView
+      analysisId={analysis.id}
       summary={{
         totalOdds: analysis.total_odds ? Number(analysis.total_odds) : null,
         jointProbability: analysis.joint_probability ? Number(analysis.joint_probability) : null,
