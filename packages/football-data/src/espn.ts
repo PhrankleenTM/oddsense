@@ -96,8 +96,31 @@ export class EspnProvider implements FootballProvider {
     };
   }
 
-  async fixturesByDate(date: string): Promise<ProviderFixture[]> {
-    const compact = date.replace(/-/g, "");
+  async listTeams(leagueSlug: string): Promise<{ id: string; name: string }[]> {
+    const json = await this.get(`/apis/site/v2/sports/soccer/${leagueSlug}/teams`);
+    const teams: { id: string; name: string }[] = [];
+    for (const sport of arr(json.sports)) {
+      for (const league of arr(sport.leagues)) {
+        for (const entry of arr(league.teams)) {
+          const team = asDict(entry.team);
+          const id = str(team?.id);
+          const name = str(team?.displayName) ?? str(team?.name);
+          if (id && name) teams.push({ id, name });
+        }
+      }
+    }
+    return teams;
+  }
+
+  async teamResults(leagueSlug: string, teamId: string): Promise<ProviderFixture[]> {
+    const json = await this.get(`/apis/site/v2/sports/soccer/${leagueSlug}/teams/${teamId}/schedule`);
+    const leagueName = str(asDict(json.league)?.name);
+    return arr(json.events)
+      .map((event) => this.toFixture(event, leagueSlug, leagueName))
+      .filter((f): f is ProviderFixture => Boolean(f));
+  }
+
+  async fixturesByDate(date: string): Promise<ProviderFixture[]> {    const compact = date.replace(/-/g, "");
     const out: ProviderFixture[] = [];
     for (const slug of this.leagueSlugs) {
       try {
@@ -158,8 +181,7 @@ export class EspnProvider implements FootballProvider {
     return out.sort((a, b) => new Date(a.kickoffAt).getTime() - new Date(b.kickoffAt).getTime());
   }
 
-  async headToHead(): Promise<ProviderFixture[]> {
-    throw new ProviderError("UNAVAILABLE", "ESPN does not expose head to head yet.");
+  async headToHead(): Promise<ProviderFixture[]> {    throw new ProviderError("UNAVAILABLE", "ESPN does not expose head to head yet.");
   }
 
   async injuries(): Promise<unknown[]> {

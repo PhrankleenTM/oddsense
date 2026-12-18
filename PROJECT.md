@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Quotas are off for testing (`ENFORCE_QUOTAS` unset) and the Analyse action now shows a "snip" animation: ticket rows get cut one by one by a moving scissors line. Verified: an admin already over the free limit analysed a slip successfully.
-- Currently working on: real team ratings (needs a results sync), SSE progress and Inngest are deferred. Dev server is running on http://localhost:3000.
+- Last completed step: Real team ratings from ESPN: a sync script fits Dixon-Coles ratings per league and stores them in `team_ratings` (eng.1: 150 matches, 20 teams; sco.1: 105 matches, 12 teams). The analysis pipeline now uses ratings when a leg is matched, and a live run produced a model probability of 72.0% (grade B, KEEP) for an Aberdeen vs Celtic leg.
+- Currently working on: automatic matching on import and more league syncs. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -144,6 +144,13 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] Team ratings from free ESPN results
+- What changed: `EspnProvider` can list a league's teams and pull each team's finished matches. `apps/web/scripts/sync-ratings.ts` dedupes those matches, fits the Dixon-Coles model, upserts the league, teams and `team_ratings`. The analysis pipeline now builds the scoreline matrix from stored ratings when a leg is matched, derives the exact market probability and grades the data (A/B/C by matches used). Market-only implied price stays as the fallback.
+- Files touched: `packages/football-data/src/espn.ts`, `apps/web/scripts/sync-ratings.ts`, `apps/web/lib/analysis.ts`, `apps/web/package.json`.
+- Verified: synced eng.1 (150 matches) and sco.1 (105 matches). A matched Aberdeen vs Celtic leg analysed at p 0.7201, grade B, KEEP. Typecheck, lint and all tests pass.
+- Not done yet: automatic matching on import, more leagues, and odds blending.
+- Approved by owner: yes
 
 ### [18 December 2026] Compact Analyse button animation
 - What changed: Removed the full-screen snip overlay and deleted `analysing-slip.tsx`. The Analyse button now changes to "Analysing" with the Lucide scissors rocking open and closed every 260ms, keeps a fixed minimum width so the layout does not jump, and navigates after at least 1.2 seconds.

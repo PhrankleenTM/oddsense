@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "seed:admin": "tsx scripts/seed-admin.ts"
+    "seed:admin": "tsx scripts/seed-admin.ts",
+    "sync:ratings": "tsx scripts/sync-ratings.ts"
   },
   "dependencies": {
     "@oddsense/bookmakers": "workspace:^",

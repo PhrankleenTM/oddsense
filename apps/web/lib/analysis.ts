@@ -1,6 +1,6 @@
-import { analysisEvents, analyses, legAnalyses, slipLegs } from "@oddsense/db";
-import { clampProbability, slipMetrics, verdictFor, valueEdge } from "@oddsense/engine";
-import { eq } from "drizzle-orm";
+import { analysisEvents, analyses, fixtures, legAnalyses, slipLegs, teamRatings } from "@oddsense/db";
+import { clampProbability, deriveMarket, scorelineMatrix, slipMetrics, verdictFor, valueEdge } from "@oddsense/engine";
+import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "./db";
 
 const STEPS: { step: string; message: string; pct: number }[] = [
@@ -64,6 +64,87 @@ export async function runAnalysis(analysisId: string) {
     }
 
     const pMarket = impliedFromOdds(odds);
+
+    const [fixture] = leg.fixture_id
+      ? await db.select().from(fixtures).where(eq(fixtures.id, leg.fixture_id)).limit(1)
+      : [];
+
+    const homeRating = fixture
+      ? (
+          await db
+            .select()
+            .from(teamRatings)
+            .where(
+              and(
+                eq(teamRatings.league_id, fixture.league_id),
+                eq(teamRatings.team_id, fixture.home_team_id),
+                eq(teamRatings.model_version, analysis.model_version),
+              ),
+            )
+            .orderBy(desc(teamRatings.fitted_at))
+            .limit(1)
+        )[0]
+      : undefined;
+
+    const awayRating = fixture
+      ? (
+          await db
+            .select()
+            .from(teamRatings)
+            .where(
+              and(
+                eq(teamRatings.league_id, fixture.league_id),
+                eq(teamRatings.team_id, fixture.away_team_id),
+                eq(teamRatings.model_version, analysis.model_version),
+              ),
+            )
+            .orderBy(desc(teamRatings.fitted_at))
+            .limit(1)
+        )[0]
+      : undefined;
+
+    if (homeRating && awayRating) {
+      const mu = Number(homeRating.league_mu);
+      const homeAdv = Number(homeRating.league_home_adv);
+      const rho = Number(homeRating.league_rho);
+      const lh = Math.min(10, Math.exp(mu + homeAdv + Number(homeRating.attack) - Number(awayRating.defence)));
+      const la = Math.min(10, Math.exp(mu + Number(awayRating.attack) - Number(homeRating.defence)));
+      const matrix = scorelineMatrix(lh, la, rho);
+      const market = deriveMarket(matrix, leg.market_key!);
+
+      if (market) {
+        const pLeg = clampProbability(market.win + market.push);
+        const minMatches = Math.min(homeRating.matches_used, awayRating.matches_used);
+        const grade = minMatches >= 25 ? "A" : minMatches >= 12 ? "B" : "C";
+        const verdict = verdictFor(pLeg, grade);
+        const reason = `${leg.home_raw} vs ${leg.away_raw}: the model rates this pick at ${(pLeg * 100).toFixed(0)}% from this season's results, home or away strength and the scoreline model.`;
+
+        await db
+          .insert(legAnalyses)
+          .values({
+            analysis_id: analysisId,
+            slip_leg_id: leg.id,
+            p_model: market.win.toFixed(5),
+            p_blend: pLeg.toFixed(5),
+            p_win: market.win.toFixed(5),
+            p_push: market.push.toFixed(5),
+            p_loss: market.loss.toFixed(5),
+            p_final: pLeg.toFixed(5),
+            fair_odds: (1 / pLeg).toFixed(3),
+            value_edge: valueEdge(pLeg, odds).toFixed(4),
+            grade,
+            verdict,
+            reason,
+            risk_flags: grade === "C" ? ["THIN_DATA"] : [],
+            evidence: { source: "team_ratings", lambdaHome: lh.toFixed(3), lambdaAway: la.toFixed(3), matches: minMatches },
+          })
+          .onConflictDoNothing();
+
+        perLeg.push({ pFinal: pLeg, odds });
+        continue;
+      }
+    }
+
     const pFinal = clampProbability(pMarket);
     const verdict = verdictFor(pFinal, "C");
     const reason = `The bookmaker's price implies about ${(pFinal * 100).toFixed(0)}% for this pick. Team ratings are not connected yet, so this is a market estimate with margin included.`;

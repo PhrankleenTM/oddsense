@@ -2,6 +2,12 @@
 
 Newest first. One entry per milestone or notable choice.
 
+## 18 December 2026 - Ratings sync
+- ESPN is the free source for historical results. One league is synced by running `pnpm --filter @oddsense/web sync:ratings <slug>` (for example `eng.1`, `sco.1`).
+- Ratings are fitted with the engine's Dixon-Coles implementation and stored per league, team and model version.
+- Team provider ids from ESPN are used as `teams.provider_id`, so later syncs update the same rows.
+- The analysis grades a leg A at 25+ matches per team, B at 12+, C below that (PRD 7.7). Without provider odds the top grade is B in practice.
+
 ## 18 December 2026 - Testing quotas
 - Quotas are not enforced during testing. `ENFORCE_QUOTAS=true` turns them back on without code changes.
 - Usage is still recorded in `usage_ledger` while quotas are off, so limits can be tested later with real history.
