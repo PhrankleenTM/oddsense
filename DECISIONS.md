@@ -2,6 +2,12 @@
 
 Newest first. One entry per milestone or notable choice.
 
+## 18 December 2026 - Export investigation
+- Sportybet creates booking codes through the betslip share flow: the UI shows a "Booking Code" dialog with a `shareCode` and share URL, and the betslip state has a `shareCodeOnSuccessLoad` flag.
+- The place-bet call is `POST /orders/order` on the Sportybet host. The share-code creation call is not in the static core bundle (it is lazy-loaded), so it has to be captured live with Playwright: load a slip, open the share/book dialog, record the request and response.
+- Our stored `raw` per Sportybet leg already keeps `eventId`, `marketId`, `outcomeId` and `specifier`, which is what an export request needs.
+- Bet9ja and BetKing export endpoints are not investigated yet.
+
 ## 18 December 2026 - OG images
 - Share images use `next/og` on the Node runtime with a bundled static TTF (Archivo Black). The variable Bricolage font failed to render in Satori.
 - The image is generated from the same share row as the page, so it never shows data the page hides.

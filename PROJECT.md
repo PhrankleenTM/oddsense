@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Rest-day adjustment added to per-leg analysis (from cached ESPN team results), alongside the H2H enrichment. Motivation, travel and altitude are not available from the free provider, so they are documented as gaps instead of faked.
-- Currently working on: the new-code export (requires capturing each bookmaker's bet-slip creation calls). Dev server is running on http://localhost:3000.
+- Last completed step: Export investigation for Sportybet: the share-code creation request is lazy-loaded, so it needs a live Playwright capture. No export code written yet.
+- Currently working on: capturing the Sportybet share request. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
