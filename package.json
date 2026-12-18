@@ -15,9 +15,12 @@
     "backtest": "pnpm --filter @oddsense/engine backtest"
   },
   "devDependencies": {
+    "playwright": "^1.66.1",
     "typescript": "^5.7.0"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild"]
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
   }
 }

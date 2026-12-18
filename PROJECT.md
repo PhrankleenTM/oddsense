@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: BetKing import verified end to end with the real code 412T5V (6 legs, total odds 22.98).
-- Currently working on: Bet9ja still needs its API gateway captured from the live site. Dev server is running on http://localhost:3000.
+- Last completed step: All three bookmaker imports verified end to end: Sportybet (WRBLUE), BetKing (412T5V) and Bet9ja (6665BRS).
+- Currently working on: nothing, waiting for approval to start M3 (football data and fixture matching). Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -133,13 +133,20 @@ pnpm test
 
 ## 13. Known Issues
 - Sportybet reports `displayTotalOdds` 1425.91 for WRBLUE, but multiplying the leg odds gives 1280.89. We store the computed product and keep the raw payload. Needs a decision later.
-- Most Sportybet markets on real slips are enhanced or combination types (1UP, Early Goals, first half, combos). They are marked unanalysable until the engine supports them.
-- Bet9ja API gateway is runtime-configured and could not be discovered from the static bundle. Needs a browser network capture.
+- Most bookmaker markets on real slips are enhanced or combination types (1UP, Early Goals, half-time, combos). They are marked unanalysable until the engine supports them.
 - BetKing and Sportybet real slips mostly carry enhanced markets, so a big share of legs will be unanalysable at launch.
+- Bet9ja codes expire at the first kickoff, so the 6665BRS fixture expires 18 Dec 2026 19:30 UTC.
+- M2 acceptance wants 10 real codes per bookmaker. We have one each so far.
 - Fixture matching is not built yet (M3), so every imported leg is unmatched.
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] M2 part 4: Bet9ja verified
+- What changed: Captured the live Bet9ja mobile site with Playwright (headed Chromium, since headless is blocked) and found the coupon gateway. Bet9ja adapter implemented against `GET https://coupon.bet9ja.com/mobile/feapi/CouponAjax/GetBookABetCoupon?couponCode=...` with the required Referer and Origin headers. Parses `D.O` selections (event, league, odds, kickoff, market, pick). Error code 333 maps to `CODE_NOT_FOUND`. Market map rejects combo, half-time and enhanced markets. Saved a trimmed fixture and added unit tests.
+- Files touched: `packages/bookmakers/src/bet9ja/*`, `packages/bookmakers/src/{http,registry}.ts`, `packages/bookmakers/src/pending.ts` (deleted), `packages/bookmakers/__fixtures__/bet9ja-6665brs.json`, `scripts/capture-bet9ja.mjs` (new), root `package.json` (Playwright dev dependency).
+- Verified: import of 6665BRS stored 8 legs. 12 bookmaker unit tests pass.
+- Approved by owner: yes
 
 ### [18 December 2026] M2 part 3: BetKing verified
 - What changed: BetKing adapter implemented against `GET /api/sports/v1/bet/Booked/{code}/en`. Parses `BookedCoupon.Odds` (match, league, kickoff, market, pick, odd), maps plain 1X2, Double Chance, Over/Under and BTTS, and rejects half-time, enhanced (1UP/2UP) and combo markets. Status 405 maps to `CODE_EXPIRED`, a null coupon to `CODE_NOT_FOUND`. Saved a trimmed fixture and added unit tests.

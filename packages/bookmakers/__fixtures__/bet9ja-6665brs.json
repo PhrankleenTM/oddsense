@@ -1,0 +1,112 @@
+﻿{
+    "R":  "OK",
+    "D":  {
+              "BOOKABET_COUPONID":  1499195957,
+              "O":  {
+                        "877714418$S_1X2OU@2.5_1O":  {
+                                                         "E_ID":  877714418,
+                                                         "E_NAME":  "Liverpool - Tottenham",
+                                                         "GN":  "Premier League",
+                                                         "V":  "2.64",
+                                                         "STARTDATEUTC":  "2026-12-19T17:30:00Z",
+                                                         "M_NAME":  "1X2 + Over/Under",
+                                                         "SGN":  "1 \u0026 Over",
+                                                         "SPORT_ID":  1,
+                                                         "sportName":  "Soccer",
+                                                         "marketId":  "2297",
+                                                         "oddsCustomTransKey":  "MCU#S_1X2OU_1O"
+                                                     },
+                        "877714421$S_DCOU@2.5_12O":  {
+                                                         "E_ID":  877714421,
+                                                         "E_NAME":  "Sunderland - Crystal Palace",
+                                                         "GN":  "Premier League",
+                                                         "V":  "2.33",
+                                                         "STARTDATEUTC":  "2026-12-20T14:00:00Z",
+                                                         "M_NAME":  "Double Chance + Over/Under",
+                                                         "SGN":  "12 + Over",
+                                                         "SPORT_ID":  1,
+                                                         "sportName":  "Soccer",
+                                                         "marketId":  "2291",
+                                                         "oddsCustomTransKey":  "MCU#S_DCOU_12O"
+                                                     },
+                        "878416668$S_DCOU@3.5_1XO":  {
+                                                         "E_ID":  878416668,
+                                                         "E_NAME":  "Torino - Cagliari",
+                                                         "GN":  "Serie A",
+                                                         "V":  "4.6",
+                                                         "STARTDATEUTC":  "2026-12-20T14:00:00Z",
+                                                         "M_NAME":  "Double Chance + Over/Under",
+                                                         "SGN":  "1X + Over",
+                                                         "SPORT_ID":  1,
+                                                         "sportName":  "Soccer",
+                                                         "marketId":  "2291",
+                                                         "oddsCustomTransKey":  "MCU#S_DCOU_1XO"
+                                                     },
+                        "878416765$S_DCOU@4.5_X2U":  {
+                                                         "E_ID":  878416765,
+                                                         "E_NAME":  "Lecce - Inter",
+                                                         "GN":  "Serie A",
+                                                         "V":  "1.47",
+                                                         "STARTDATEUTC":  "2026-12-18T19:45:00Z",
+                                                         "M_NAME":  "Double Chance + Over/Under",
+                                                         "SGN":  "X2 + Under",
+                                                         "SPORT_ID":  1,
+                                                         "sportName":  "Soccer",
+                                                         "marketId":  "2291",
+                                                         "oddsCustomTransKey":  "MCU#S_DCOU_X2U"
+                                                     },
+                        "878416769$S_DCGGNG_X2GG":  {
+                                                        "E_ID":  878416769,
+                                                        "E_NAME":  "Sassuolo - Parma",
+                                                        "GN":  "Serie A",
+                                                        "V":  "3",
+                                                        "STARTDATEUTC":  "2026-12-19T14:00:00Z",
+                                                        "M_NAME":  "Double Chance + Goal/No Goal",
+                                                        "SGN":  "X2 + GG",
+                                                        "SPORT_ID":  1,
+                                                        "sportName":  "Soccer",
+                                                        "marketId":  "2292",
+                                                        "oddsCustomTransKey":  "MCU#S_DCGGNG_X2GG"
+                                                    },
+                        "878416787$S_DCOU@4.5_12U":  {
+                                                         "E_ID":  878416787,
+                                                         "E_NAME":  "Bayern Munich - Werder Bremen",
+                                                         "GN":  "Bundesliga",
+                                                         "V":  "1.91",
+                                                         "STARTDATEUTC":  "2026-12-18T19:30:00Z",
+                                                         "M_NAME":  "Double Chance + Over/Under",
+                                                         "SGN":  "12 + Under",
+                                                         "SPORT_ID":  1,
+                                                         "sportName":  "Soccer",
+                                                         "marketId":  "2291",
+                                                         "oddsCustomTransKey":  "MCU#S_DCOU_12U"
+                                                     },
+                        "878640653$S_DCGGNG_12NG":  {
+                                                        "E_ID":  878640653,
+                                                        "E_NAME":  "Nijmegen - Den Haag",
+                                                        "GN":  "Eredivisie",
+                                                        "V":  "2.83",
+                                                        "STARTDATEUTC":  "2026-12-20T11:15:00Z",
+                                                        "M_NAME":  "Double Chance + Goal/No Goal",
+                                                        "SGN":  "12 + NG",
+                                                        "SPORT_ID":  1,
+                                                        "sportName":  "Soccer",
+                                                        "marketId":  "2292",
+                                                        "oddsCustomTransKey":  "MCU#S_DCGGNG_12NG"
+                                                    },
+                        "881235896$S_DCOU@2.5_X2O":  {
+                                                         "E_ID":  881235896,
+                                                         "E_NAME":  "Burnley - Stoke City",
+                                                         "GN":  "Championship",
+                                                         "V":  "3.25",
+                                                         "STARTDATEUTC":  "2026-12-19T15:00:00Z",
+                                                         "M_NAME":  "Double Chance + Over/Under",
+                                                         "SGN":  "X2 + Over",
+                                                         "SPORT_ID":  1,
+                                                         "sportName":  "Soccer",
+                                                         "marketId":  "2291",
+                                                         "oddsCustomTransKey":  "MCU#S_DCOU_X2O"
+                                                     }
+                    }
+          }
+}
