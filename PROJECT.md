@@ -10,7 +10,7 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Public methodology page and API, cut API (`POST /api/v1/analyses/:id/cut`, `GET .../frontier`), and lock/exclude controls with a Run cut action on the results screen.
+- Last completed step: Analysis history (`/app/history` and `GET /api/v1/analyses`) with a shortcut on the app home.
 - Currently working on: nothing, waiting for the next direction. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
@@ -144,6 +144,12 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] Analysis history
+- What changed: `GET /api/v1/analyses` (cursor paginated, owner only) and the `/app/history` page listing analyses with odds, chance, leg count and date, plus an app home shortcut.
+- Files touched: `apps/web/app/api/v1/analyses/route.ts`, `apps/web/app/app/history/page.tsx`, `apps/web/app/app/page.tsx`.
+- Verified: API returned 3 items, history page 200. Typecheck and lint pass.
+- Approved by owner: yes
 
 ### [18 December 2026] Methodology page and cut API
 - What changed: `/how-it-works` and `/api/v1/public/methodology` explain the method in plain language. `POST /api/v1/analyses/:id/cut` runs the optimizer on stored leg probabilities, stores a `cuts` row, records a CUT usage entry and returns the enriched result. `GET /api/v1/analyses/:id/cut?mode=` returns the frontier. The results screen now has per-leg Lock and Out toggles plus a Run cut button showing kept legs, odds, chance and lift.
