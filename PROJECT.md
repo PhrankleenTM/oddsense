@@ -10,7 +10,7 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Analysis history (`/app/history` and `GET /api/v1/analyses`) with a shortcut on the app home.
+- Last completed step: Prediction logging (one row per analysable matched leg before kickoff), settlement of `prediction_log` in the cron run, and the track-record aggregation cron that writes Brier, log loss, calibration buckets and per-verdict hit rates to `track_record_daily`.
 - Currently working on: nothing, waiting for the next direction. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
@@ -144,6 +144,12 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] Prediction log settlement and track record aggregation
+- What changed: Analyses now write a `prediction_log` row for every analysable matched leg whose kickoff is in the future (model or market-implied probability, grade and verdict). The settlement cron settles those rows alongside tracked legs, sharing one provider call per fixture. Added `POST /api/v1/internal/cron/track-record`, which computes Brier, log loss, 10 bucket calibration and hit rate per verdict from settled predictions and upserts the day into `track_record_daily`, plus a GET for the latest.
+- Files touched: `apps/web/lib/analysis.ts`, `apps/web/app/api/v1/internal/cron/{settle,track-record}/route.ts`.
+- Verified: a new analysis wrote 1 prediction row. The track-record cron returned `{day: 2026-12-18, settled: 0}` and stored the row. Typecheck and lint pass.
+- Approved by owner: yes
 
 ### [18 December 2026] Analysis history
 - What changed: `GET /api/v1/analyses` (cursor paginated, owner only) and the `/app/history` page listing analyses with odds, chance, leg count and date, plus an app home shortcut.

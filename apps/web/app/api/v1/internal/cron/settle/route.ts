@@ -1,10 +1,15 @@
-import { fixtures, jobRuns, leagues, trackedLegs, trackedSlips } from "@oddsense/db";
+import { fixtures, jobRuns, leagues, predictionLog, trackedLegs, trackedSlips } from "@oddsense/db";
 import { settleMarket } from "@oddsense/engine";
 import { eq, inArray } from "drizzle-orm";
 import { fail, ok } from "@/lib/api";
 import { getDb } from "@/lib/db";
 import { env } from "@/lib/env";
 import { getFootballProvider } from "@/lib/football";
+
+type FixtureRow = typeof fixtures.$inferSelect;
+type LeagueRow = typeof leagues.$inferSelect;
+type TrackedLegRow = typeof trackedLegs.$inferSelect;
+type PredictionRow = typeof predictionLog.$inferSelect;
 
 export async function POST(request: Request) {
   if (!env.CRON_SECRET) {
@@ -19,37 +24,60 @@ export async function POST(request: Request) {
   const [run] = await db.insert(jobRuns).values({ job: "settle", status: "running" }).returning();
 
   let settled = 0;
+  let predictionsSettled = 0;
   let checked = 0;
   const touchedSlips = new Set<string>();
 
   try {
-    const pending = await db
+    const pendingLegs = await db
       .select({ leg: trackedLegs, fixture: fixtures, league: leagues })
       .from(trackedLegs)
       .innerJoin(fixtures, eq(fixtures.id, trackedLegs.fixture_id))
       .innerJoin(leagues, eq(leagues.id, fixtures.league_id))
       .where(eq(trackedLegs.outcome, "PENDING"));
 
-    const byFixture = new Map<string, typeof pending>();
-    for (const row of pending) {
-      const list = byFixture.get(row.fixture.id) ?? [];
-      list.push(row);
-      byFixture.set(row.fixture.id, list);
+    const pendingPredictions = await db
+      .select({ pred: predictionLog, fixture: fixtures, league: leagues })
+      .from(predictionLog)
+      .innerJoin(fixtures, eq(fixtures.id, predictionLog.fixture_id))
+      .innerJoin(leagues, eq(leagues.id, fixtures.league_id))
+      .where(eq(predictionLog.outcome, "PENDING"));
+
+    const groups = new Map<
+      string,
+      { fixture: FixtureRow; league: LeagueRow; legs: TrackedLegRow[]; predictions: PredictionRow[] }
+    >();
+
+    for (const row of pendingLegs) {
+      const group = groups.get(row.fixture.id) ?? { fixture: row.fixture, league: row.league, legs: [], predictions: [] };
+      group.legs.push(row.leg);
+      groups.set(row.fixture.id, group);
+    }
+    for (const row of pendingPredictions) {
+      const group = groups.get(row.fixture.id) ?? { fixture: row.fixture, league: row.league, legs: [], predictions: [] };
+      group.predictions.push(row.pred);
+      groups.set(row.fixture.id, group);
     }
 
-    for (const rows of byFixture.values()) {
-      const first = rows[0]!;
+    for (const group of groups.values()) {
       checked++;
       try {
-        const pf = await provider.fixture(`${first.league.provider_id}:${first.fixture.provider_id}`);
+        const pf = await provider.fixture(`${group.league.provider_id}:${group.fixture.provider_id}`);
         if (!pf || pf.status !== "FT" || pf.homeGoals === undefined || pf.awayGoals === undefined) continue;
 
-        for (const { leg } of rows) {
+        for (const leg of group.legs) {
           const outcome = settleMarket(leg.market_key ?? "", leg.pick_key, pf.homeGoals, pf.awayGoals);
           if (!outcome) continue;
           await db.update(trackedLegs).set({ outcome, settled_at: new Date() }).where(eq(trackedLegs.id, leg.id));
           settled++;
           touchedSlips.add(leg.tracked_slip_id);
+        }
+
+        for (const pred of group.predictions) {
+          const outcome = settleMarket(pred.market_key, pred.pick_key, pf.homeGoals, pf.awayGoals);
+          if (!outcome) continue;
+          await db.update(predictionLog).set({ outcome, settled_at: new Date() }).where(eq(predictionLog.id, pred.id));
+          predictionsSettled++;
         }
       } catch {
         // one bad fixture must not stop the run
@@ -68,10 +96,14 @@ export async function POST(request: Request) {
 
     await db
       .update(jobRuns)
-      .set({ status: "ok", finished_at: new Date(), stats: { checked, settled, slips: touchedSlips.size } })
+      .set({
+        status: "ok",
+        finished_at: new Date(),
+        stats: { checked, settled, predictionsSettled, slips: touchedSlips.size },
+      })
       .where(eq(jobRuns.id, run!.id));
 
-    return ok({ checked, settled, slips: touchedSlips.size });
+    return ok({ checked, settled, predictionsSettled, slips: touchedSlips.size });
   } catch (error) {
     await db
       .update(jobRuns)

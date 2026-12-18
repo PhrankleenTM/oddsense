@@ -1,4 +1,4 @@
-import { analysisEvents, analyses, fixtures, legAnalyses, slipLegs, teamRatings } from "@oddsense/db";
+import { analysisEvents, analyses, fixtures, legAnalyses, predictionLog, slipLegs, teamRatings } from "@oddsense/db";
 import { clampProbability, deriveHalfTimeMarket, deriveMarket, scorelineMatrix, slipMetrics, verdictFor, valueEdge } from "@oddsense/engine";
 import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "./db";
@@ -143,6 +143,23 @@ export async function runAnalysis(analysisId: string) {
           .onConflictDoNothing();
 
         perLeg.push({ pFinal: pLeg, odds });
+
+        if (leg.fixture_id && leg.kickoff_at && leg.kickoff_at > new Date()) {
+          await db
+            .insert(predictionLog)
+            .values({
+              fixture_id: leg.fixture_id,
+              market_key: leg.market_key!,
+              pick_key: leg.pick_key ?? leg.market_key!,
+              model_version: analysis.model_version,
+              p_model: market.win.toFixed(5),
+              p_final: pLeg.toFixed(5),
+              grade,
+              verdict,
+              kickoff_at: leg.kickoff_at,
+            })
+            .onConflictDoNothing();
+        }
         continue;
       }
     }
@@ -173,6 +190,23 @@ export async function runAnalysis(analysisId: string) {
       .onConflictDoNothing();
 
     perLeg.push({ pFinal, odds });
+
+    if (leg.fixture_id && leg.kickoff_at && leg.kickoff_at > new Date()) {
+      await db
+        .insert(predictionLog)
+        .values({
+          fixture_id: leg.fixture_id,
+          market_key: leg.market_key!,
+          pick_key: leg.pick_key ?? leg.market_key!,
+          model_version: analysis.model_version,
+          p_market: pMarket.toFixed(5),
+          p_final: pFinal.toFixed(5),
+          grade: "C",
+          verdict,
+          kickoff_at: leg.kickoff_at,
+        })
+        .onConflictDoNothing();
+    }
   }
 
   const metrics = slipMetrics(perLeg);
