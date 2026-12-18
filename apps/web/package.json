@@ -11,6 +11,7 @@
     "seed:admin": "tsx scripts/seed-admin.ts"
   },
   "dependencies": {
+    "@oddsense/bookmakers": "workspace:^",
     "@oddsense/db": "workspace:*",
     "@oddsense/shared": "workspace:*",
     "better-auth": "^1.2.0",

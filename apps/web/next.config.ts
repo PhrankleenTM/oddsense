@@ -6,7 +6,7 @@ config({ path: "../../.env.local" });
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  transpilePackages: ["@oddsense/shared"],
+  transpilePackages: ["@oddsense/shared", "@oddsense/bookmakers", "@oddsense/db"],
 };
 
 export default nextConfig;

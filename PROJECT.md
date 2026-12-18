@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: M1 complete: full database schema migrated to Neon, seed data loaded, Better Auth (email + Google-ready), age gate, guest sessions, admin seed, `/me`, app shell.
-- Currently working on: nothing, waiting for approval to start M2 (bookmaker adapters and import).
+- Last completed step: M2 partly built: adapter framework, Sportybet endpoint fetch, import API, bookmaker status API, slip storage, slip review page and import UI. The full leg parser and the Bet9ja/BetKing adapters wait on real booking codes.
+- Currently working on: waiting for one real booking code per bookmaker so the response shapes can be verified. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -128,12 +128,20 @@ pnpm test
 
 ## 12. Open Questions
 1. Owner needs to create accounts and keys for: Upstash, Inngest, Paystack, Anthropic, API-Football, Resend, Vercel (and optionally R2, Sentry, PostHog, Google OAuth).
-2. Exact start date and pace for the milestones.
+2. Need one real (unexpired) booking code per bookmaker, plus 10 per bookmaker for the M2 contract fixtures, to verify the response shapes.
+3. Exact start date and pace for the milestones.
 
 ## 13. Known Issues
 None yet.
 
 ## 14. Change Log
+
+### [18 December 2026] M2 part 1: adapters and import
+- What changed: Bookmaker adapter framework (typed errors, host allowlist, circuit breaker, registry, canonical market helpers). Sportybet share endpoint fetch implemented. Bet9ja and BetKing adapters registered as unavailable until verified. Import API with validation, guest or user actor, age check, in-memory rate limit and cache, slip and leg persistence. Bookmaker status API. Slip list, detail, rename and delete APIs. Import UI on the landing page (guest result with blurred cut preview) and `/app/import`, plus a slip review page.
+- Files touched: `packages/bookmakers/src/*`, `apps/web/lib/{actor,api,cache,rate-limit}.ts`, `apps/web/app/api/v1/{bookmakers,slips}/*`, `apps/web/components/{slip-import,import-box}.tsx`, `apps/web/app/app/{import,slips/[id]}/*`, `apps/web/next.config.ts`, `apps/web/package.json`.
+- Verified: typecheck, lint and tests pass. Live: `/api/v1/bookmakers` 200, guest age confirm 204, import of an invalid code returns `CODE_NOT_FOUND` from Sportybet.
+- Not done yet: leg parsing for Sportybet needs a real code, Bet9ja and BetKing endpoints need verification.
+- Approved by owner: yes
 
 ### [18 December 2026] M1 database and auth
 - What changed: Full Drizzle schema (44 tables) generated and migrated to Neon. Seed data loaded. Better Auth wired into the web app with email/password, email verification (console link until Resend exists), Google ready when keys are added, age gate, guest sessions, `/me`, protected app shell, settings page, admin guard and admin seed.

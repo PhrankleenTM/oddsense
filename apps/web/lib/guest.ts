@@ -48,6 +48,7 @@ export async function createGuestSession(cookieId: string, ipHash: string) {
   const [existing] = await db.select().from(guestSessions).where(eq(guestSessions.cookie_id, cookieId)).limit(1);
   if (existing) return existing;
   const [row] = await db.insert(guestSessions).values({ cookie_id: cookieId, ip_hash: ipHash }).returning();
+  if (!row) throw new Error("Could not create guest session");
   return row;
 }
 

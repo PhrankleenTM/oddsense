@@ -69,9 +69,9 @@ export default async function AppHomePage() {
         <p className="mt-1 text-sm text-muted">
           Bookmaker import is milestone M2. Until then the landing page shows the shell.
         </p>
-        <Link href="/" className="mt-4 inline-flex h-11 items-center gap-2 rounded-sm bg-primary px-4 text-sm font-semibold text-primary-fg hover:bg-primary-hover">
+        <Link href="/app/import" className="mt-4 inline-flex h-11 items-center gap-2 rounded-sm bg-primary px-4 text-sm font-semibold text-primary-fg hover:bg-primary-hover">
           <Scissors size={16} strokeWidth={1.75} aria-hidden />
-          Open the import box
+          Import a slip
         </Link>
       </section>
 

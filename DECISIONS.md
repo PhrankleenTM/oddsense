@@ -2,6 +2,12 @@
 
 Newest first. One entry per milestone or notable choice.
 
+## 18 December 2026 - M2 choices
+- Import cache and rate limit use in-memory stores for now (a `Map`), behind small helpers, so Upstash Redis can replace them later without touching routes.
+- Sportybet is the only adapter with a live endpoint. Bet9ja and BetKing are registered as unavailable until their real request shapes are verified with owner-supplied codes.
+- The Sportybet normaliser refuses unknown response shapes with `UPSTREAM_CHANGED` instead of guessing field names.
+- Guest import is allowed after the 18+ confirmation; guest results show the cut preview blurred with a signup prompt.
+
 ## 18 December 2026 - M1 choices
 - Auth: Better Auth with the Drizzle adapter. Its tables are plural (`users`, `accounts`, `sessions`, `verifications`) with the PRD's fields kept as extra columns where needed. The PRD allows equivalent names per library version.
 - User ids are UUIDs (Better Auth `generateId` overridden to `randomUUID`).
