@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Settlement added: `settleMarket` in the engine (1X2, DC, DNB, OU, BTTS, AH with quarter lines, EH, TT, HT) with 9 tests, plus `POST /api/v1/internal/cron/settle` guarded by `CRON_SECRET`, which fetches fixture results from ESPN, settles tracked legs and closes tracked slips. Verified: the run checked 3 fixtures, settled 0 (all still upcoming), and recorded a successful `job_runs` row.
-- Currently working on: settlement on finished fixtures, Open Graph share images and the remaining admin panels. Dev server is running on http://localhost:3000.
+- Last completed step: Open Graph share image (verified, 1200x630 PNG), the `/track-record` page and its public API (previously a 404 from the header link), and the admin Payments and Jobs panels. Settlement cron is live.
+- Currently working on: nothing, waiting for the next direction. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -144,6 +144,12 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] OG images, track record page, admin payments and jobs
+- What changed: Share links now generate a 1200x630 Open Graph image with the brand mark, joint chance, total odds, leg count and disclaimer (`/api/v1/public/s/[slug]/og`, `next/og`, bundled Archivo Black font). Added the public `/track-record` page and `/api/v1/public/track-record` (honest empty state until predictions settle). Added read-only admin Payments and Jobs panels plus nav entries.
+- Files touched: `apps/web/app/api/v1/public/s/[slug]/og/route.tsx`, `apps/web/app/s/[slug]/page.tsx`, `apps/web/app/api/v1/public/track-record/route.ts`, `apps/web/app/track-record/page.tsx`, `apps/web/app/admin/{payments,jobs}/page.tsx`, `apps/web/app/admin/layout.tsx`, `apps/web/assets/ArchivoBlack.ttf`.
+- Verified: the OG route returned 200 `image/png` (37 KB) and the rendered card was checked by eye. `/track-record` renders. Typecheck, lint and all tests pass.
+- Approved by owner: yes
 
 ### [18 December 2026] Tracked slip settlement
 - What changed: Added `settleMarket` to the engine with push handling for whole lines, draw no bet and Asian handicaps (including quarter lines), half-time markets when a half-time score exists, and null for unsupported markets. Added the settlement cron route: it checks `CRON_SECRET`, groups pending tracked legs by fixture, fetches each result from the provider, settles legs and closes tracked slips as WON or LOST, and records a `job_runs` row.

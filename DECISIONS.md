@@ -2,6 +2,10 @@
 
 Newest first. One entry per milestone or notable choice.
 
+## 18 December 2026 - OG images
+- Share images use `next/og` on the Node runtime with a bundled static TTF (Archivo Black). The variable Bricolage font failed to render in Satori.
+- The image is generated from the same share row as the page, so it never shows data the page hides.
+
 ## 18 December 2026 - Settlement
 - Settlement uses the canonical market key from the leg and the final score from ESPN. Unsupported markets return null and stay pending.
 - Quarter-line Asian handicaps are settled as two half stakes.

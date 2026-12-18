@@ -37,6 +37,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `A ${odds} odds slip, honestly scored - Oddsense`,
     description: "See the real chance of every game and the trimmed version. Oddsense, cut the nonsense.",
+    openGraph: {
+      title: `A ${odds} odds slip, honestly scored`,
+      description: "See the real chance of every game and the trimmed version.",
+      images: [`/api/v1/public/s/${slug}/og`],
+    },
+    twitter: {
+      card: "summary_large_image",
+      images: [`/api/v1/public/s/${slug}/og`],
+    },
   };
 }
 
