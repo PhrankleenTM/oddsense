@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Sportybet import verified end to end with the real code WRBLUE (29 legs, total odds 1280.89, expiry 19 Dec 2026 12:30 UTC). Bet9ja and BetKing still wait on real codes.
-- Currently working on: waiting for one real booking code each for Bet9ja and BetKing. Dev server is running on http://localhost:3000.
+- Last completed step: BetKing import verified end to end with the real code 412T5V (6 legs, total odds 22.98).
+- Currently working on: Bet9ja still needs its API gateway captured from the live site. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -134,10 +134,18 @@ pnpm test
 ## 13. Known Issues
 - Sportybet reports `displayTotalOdds` 1425.91 for WRBLUE, but multiplying the leg odds gives 1280.89. We store the computed product and keep the raw payload. Needs a decision later.
 - Most Sportybet markets on real slips are enhanced or combination types (1UP, Early Goals, first half, combos). They are marked unanalysable until the engine supports them.
+- Bet9ja API gateway is runtime-configured and could not be discovered from the static bundle. Needs a browser network capture.
+- BetKing and Sportybet real slips mostly carry enhanced markets, so a big share of legs will be unanalysable at launch.
 - Fixture matching is not built yet (M3), so every imported leg is unmatched.
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] M2 part 3: BetKing verified
+- What changed: BetKing adapter implemented against `GET /api/sports/v1/bet/Booked/{code}/en`. Parses `BookedCoupon.Odds` (match, league, kickoff, market, pick, odd), maps plain 1X2, Double Chance, Over/Under and BTTS, and rejects half-time, enhanced (1UP/2UP) and combo markets. Status 405 maps to `CODE_EXPIRED`, a null coupon to `CODE_NOT_FOUND`. Saved a trimmed fixture and added unit tests.
+- Files touched: `packages/bookmakers/src/betking/*`, `packages/bookmakers/src/{pending,registry}.ts`, `packages/bookmakers/__fixtures__/betking-412t5v.json`.
+- Verified: import of 412T5V stored 6 legs. 8 bookmaker unit tests pass.
+- Approved by owner: yes
 
 ### [18 December 2026] Scanning ticket animation
 - What changed: Clicking "Analyse my slip" now shows a ticket with a sweeping Volt scan line and rotating loading messages while the import request runs. Respects reduced motion.

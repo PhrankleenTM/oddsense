@@ -1,5 +1,6 @@
 import type { BookmakerId } from "@oddsense/shared";
-import { bet9jaAdapter, betkingAdapter } from "./pending";
+import { betkingAdapter } from "./betking/adapter";
+import { bet9jaAdapter } from "./pending";
 import { sportybetAdapter } from "./sportybet/adapter";
 import type { BookmakerAdapter } from "./types";
 

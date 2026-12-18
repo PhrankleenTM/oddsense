@@ -1,0 +1,92 @@
+﻿{
+    "ResponseStatus":  1,
+    "BookedCoupon":  {
+                         "TotalOdds":  22.980781824000000000,
+                         "Odds":  [
+                                      {
+                                          "MatchName":  "Frosinone Calcio - Lazio",
+                                          "TournamentName":  "Serie A",
+                                          "EventDate":  "2026-12-18T17:30:00+00:00",
+                                          "MarketName":  "1X2 - Half-Time UP",
+                                          "SelectionName":  "2",
+                                          "OddValue":  1.790,
+                                          "SportName":  "Football",
+                                          "EventId":  10000835,
+                                          "ProviderEventId":  548343,
+                                          "MarketId":  843344672,
+                                          "SelectionId":  2694936218,
+                                          "OddId":  13688749137
+                                      },
+                                      {
+                                          "MatchName":  "Amed Sportif Faaliyetler - Goztepe",
+                                          "TournamentName":  "Super Lig",
+                                          "EventDate":  "2026-12-18T17:00:00+00:00",
+                                          "MarketName":  "1X2 - Half-Time UP",
+                                          "SelectionName":  "1",
+                                          "OddValue":  1.920,
+                                          "SportName":  "Football",
+                                          "EventId":  11522734,
+                                          "ProviderEventId":  546011,
+                                          "MarketId":  848681104,
+                                          "SelectionId":  2712550967,
+                                          "OddId":  13688476255
+                                      },
+                                      {
+                                          "MatchName":  "CA Pontarlier - AS Saint Etienne",
+                                          "TournamentName":  "Coupe de France",
+                                          "EventDate":  "2026-12-18T20:00:00+00:00",
+                                          "MarketName":  "1X2 - Half-Time UP",
+                                          "SelectionName":  "2",
+                                          "OddValue":  1.250,
+                                          "SportName":  "Football",
+                                          "EventId":  10001102,
+                                          "ProviderEventId":  76735540,
+                                          "MarketId":  849947839,
+                                          "SelectionId":  2716755154,
+                                          "OddId":  13689061281
+                                      },
+                                      {
+                                          "MatchName":  "West Brom - Sheffield Utd",
+                                          "TournamentName":  "Championship ",
+                                          "EventDate":  "2026-12-18T20:00:00+00:00",
+                                          "MarketName":  "1X2 - Half-Time UP",
+                                          "SelectionName":  "1",
+                                          "OddValue":  1.760,
+                                          "SportName":  "Football",
+                                          "EventId":  10000840,
+                                          "ProviderEventId":  544600,
+                                          "MarketId":  851066172,
+                                          "SelectionId":  2720474614,
+                                          "OddId":  13688194657
+                                      },
+                                      {
+                                          "MatchName":  "Cambridge Utd - Stevenage",
+                                          "TournamentName":  "League One",
+                                          "EventDate":  "2026-12-18T19:45:00+00:00",
+                                          "MarketName":  "1X2 - Half-Time UP",
+                                          "SelectionName":  "1",
+                                          "OddValue":  1.820,
+                                          "SportName":  "Football",
+                                          "EventId":  10000840,
+                                          "ProviderEventId":  545131,
+                                          "MarketId":  851068639,
+                                          "SelectionId":  2720483670,
+                                          "OddId":  13688761080
+                                      },
+                                      {
+                                          "MatchName":  "Volendam - FC Emmen",
+                                          "TournamentName":  "Eerste Divisie",
+                                          "EventDate":  "2026-12-18T19:00:00+00:00",
+                                          "MarketName":  "1X2 - Half-Time UP",
+                                          "SelectionName":  "1",
+                                          "OddValue":  1.670,
+                                          "SportName":  "Football",
+                                          "EventId":  11522636,
+                                          "ProviderEventId":  542774,
+                                          "MarketId":  853537824,
+                                          "SelectionId":  2728552912,
+                                          "OddId":  13682832247
+                                      }
+                                  ]
+                     }
+}

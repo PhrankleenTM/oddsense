@@ -21,4 +21,3 @@ function pendingAdapter(id: BookmakerId, displayName: string, codePattern: RegEx
 }
 
 export const bet9jaAdapter = pendingAdapter("bet9ja", "Bet9ja", /^[A-Z0-9]{6,16}$/i);
-export const betkingAdapter = pendingAdapter("betking", "BetKing", /^[A-Z0-9]{5,16}$/i);
