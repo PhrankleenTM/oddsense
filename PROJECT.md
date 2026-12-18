@@ -142,6 +142,11 @@ pnpm test
 
 ## 14. Change Log
 
+### [18 December 2026] Scan line in brand blue
+- What changed: The scan line and its glow now use Sense Blue (`var(--primary)`) instead of Volt.
+- Files touched: `apps/web/components/scanning-ticket.tsx`, `apps/web/app/globals.css`.
+- Approved by owner: yes
+
 ### [18 December 2026] Scan animation moved to JavaScript
 - What changed: The scan line is now moved frame by frame with requestAnimationFrame instead of a CSS animation, so OS or browser reduced-motion settings cannot freeze it. Verified with reduced motion emulated: the line still travels 0 to 85 units in 1.2 seconds.
 - Files touched: `apps/web/components/scanning-ticket.tsx`, `apps/web/app/globals.css`, `scripts/check-scan.mjs`.
