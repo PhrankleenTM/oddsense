@@ -1,5 +1,5 @@
 import { analysisEvents, analyses, fixtures, legAnalyses, slipLegs, teamRatings } from "@oddsense/db";
-import { clampProbability, deriveMarket, scorelineMatrix, slipMetrics, verdictFor, valueEdge } from "@oddsense/engine";
+import { clampProbability, deriveHalfTimeMarket, deriveMarket, scorelineMatrix, slipMetrics, verdictFor, valueEdge } from "@oddsense/engine";
 import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "./db";
 
@@ -110,7 +110,9 @@ export async function runAnalysis(analysisId: string) {
       const lh = Math.min(10, Math.exp(mu + homeAdv + Number(homeRating.attack) - Number(awayRating.defence)));
       const la = Math.min(10, Math.exp(mu + Number(awayRating.attack) - Number(homeRating.defence)));
       const matrix = scorelineMatrix(lh, la, rho);
-      const market = deriveMarket(matrix, leg.market_key!);
+      const market = leg.market_key!.startsWith("HT:")
+        ? deriveHalfTimeMarket(lh, la, rho, leg.market_key!)
+        : deriveMarket(matrix, leg.market_key!);
 
       if (market) {
         const pLeg = clampProbability(market.win + market.push);

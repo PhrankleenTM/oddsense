@@ -21,9 +21,15 @@ describe("mapSportybetMarket", () => {
     });
   });
 
-  it("rejects enhanced and half time markets", () => {
+  it("rejects enhanced markets", () => {
     expect(mapSportybetMarket("1X2 - 1UP", "Home").marketKey).toBeNull();
-    expect(mapSportybetMarket("1st Half - Over/Under", "Under 2.5", "total=2.5").marketKey).toBeNull();
     expect(mapSportybetMarket("Double Chance & Over/Under 1.5", "Home/Away & Over 1.5", "total=1.5").marketKey).toBeNull();
+  });
+
+  it("maps first half over/under to an HT key", () => {
+    expect(mapSportybetMarket("1st Half - Over/Under", "Under 2.5", "total=2.5")).toEqual({
+      marketKey: "HT:OU:2.5:UNDER",
+      pickKey: "HT:OU:2.5:UNDER",
+    });
   });
 });

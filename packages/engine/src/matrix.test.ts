@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   derive1x2,
+  deriveHalfTimeMarket,
   deriveMarket,
   halfTimeMatrix,
   rescaleTo1x2,
@@ -84,6 +85,13 @@ describe("market derivations", () => {
 
   it("returns null for an unknown key", () => {
     expect(deriveMarket(m, "CORNERS:9.5:OVER")).toBeNull();
+  });
+
+  it("derives half time markets from the HT prefix", () => {
+    const over = deriveHalfTimeMarket(1.6, 1.1, 0, "HT:OU:1.5:OVER")!;
+    const under = deriveHalfTimeMarket(1.6, 1.1, 0, "HT:OU:1.5:UNDER")!;
+    expect(over.win + under.win).toBeCloseTo(1, 10);
+    expect(deriveHalfTimeMarket(1.6, 1.1, 0, "HT:1X2:HOME")).not.toBeNull();
   });
 });
 

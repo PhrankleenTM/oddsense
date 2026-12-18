@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Automatic fixture matching on import is live. A real Sportybet slip matched all 3 supported-market legs to ESPN fixtures (exact, confidence 1.0) in about 10 seconds.
-- Currently working on: more league syncs and the SSE progress stream. Dev server is running on http://localhost:3000.
+- Last completed step: Ratings for 8 leagues synced (England, Scotland, Spain, Italy, Germany, France, Netherlands, Portugal) and first-half Over/Under markets now map to HT keys and use the half-time matrix.
+- Currently working on: more bookmaker market coverage and the SSE progress stream. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -144,6 +144,12 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] More leagues and half-time markets
+- What changed: Synced ratings for esp.1, ita.1, ger.1, fra.1, ned.1 and por.1 (on top of eng.1 and sco.1). Sportybet first-half Over/Under now maps to `HT:OU:{line}:{side}`, and the engine derives it from the half-time matrix (`deriveHalfTimeMarket`). Added engine and bookmaker tests.
+- Files touched: `packages/engine/src/{matrix,matrix.test}.ts`, `packages/bookmakers/src/sportybet/{market-map,market-map.test}.ts`, `apps/web/lib/analysis.ts`.
+- Verified: 8 leagues with stored ratings. Typecheck, lint and all tests pass (37 engine, 13 bookmaker).
+- Approved by owner: yes
 
 ### [18 December 2026] Automatic fixture matching on import
 - What changed: After a slip is stored, the import route matches supported-market upcoming legs against ESPN fixtures for the same date. It maps bookmaker league labels to ESPN slugs, fetches each needed date once, loads approved team aliases, scores candidates with the matching algorithm and, on a hit, upserts the fixture, updates the leg (confidence, method, swapped flag, analysable) and returns the final leg state. Matching is best effort and never fails the import.

@@ -2,6 +2,10 @@
 
 Newest first. One entry per milestone or notable choice.
 
+## 18 December 2026 - Half-time markets
+- Half-time markets are stored with an `HT:` prefix, for example `HT:OU:2.5:UNDER`, and derived from a half-time matrix at 45% of the full match goal rate (configurable).
+- Only plain first-half Over/Under is mapped so far. Enhanced half-time markets (1UP, combos) stay unanalysable.
+
 ## 18 December 2026 - Auto matching
 - Auto matching runs during import only for legs with a supported market and an upcoming kickoff. Other legs keep their bookmaker market and wait for a market map.
 - Provider fixtures are fetched once per kickoff date per import, not once per leg.

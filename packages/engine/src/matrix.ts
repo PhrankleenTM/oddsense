@@ -232,6 +232,17 @@ export function halfTimeMatrix(lambdaHome: number, lambdaAway: number, rho = 0, 
   return scorelineMatrix(lambdaHome * rate, lambdaAway * rate, rho);
 }
 
+export function deriveHalfTimeMarket(
+  lambdaHome: number,
+  lambdaAway: number,
+  rho: number,
+  key: string,
+  rate = defaultConfig.halfTimeRate,
+): MarketProb | null {
+  const matrix = halfTimeMatrix(lambdaHome, lambdaAway, rho, rate);
+  return deriveMarket(matrix, key.replace(/^HT:/, ""));
+}
+
 export function rescaleTo1x2(m: Matrix, target: { home: number; draw: number; away: number }): Matrix {
   let current = m.map((row) => [...row]);
   for (let iter = 0; iter < 200; iter++) {

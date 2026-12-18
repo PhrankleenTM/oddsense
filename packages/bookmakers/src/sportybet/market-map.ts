@@ -36,7 +36,16 @@ export function mapSportybetMarket(
   if (market.includes("1up") || market.includes("2up") || market.includes("early goals")) {
     return { marketKey: null, pickKey: null };
   }
-  if (market.includes("half") || market.includes("&")) {
+
+  if (market.includes("half")) {
+    if (market.includes("over/under") && !market.includes("&")) {
+      const pick = overUnderPick(pickLabel, specifier);
+      if (pick) return { marketKey: `HT:${pick}`, pickKey: `HT:${pick}` };
+    }
+    return { marketKey: null, pickKey: null };
+  }
+
+  if (market.includes("&")) {
     return { marketKey: null, pickKey: null };
   }
 
