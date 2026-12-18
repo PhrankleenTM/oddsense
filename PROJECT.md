@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: M4 part 1: core probability engine (Dixon-Coles fitting, scoreline matrix, market derivations, form and context adjustments, H2H shrinkage, de-vigging and blending, slip metrics, verdicts) with 28 unit tests and a backtest harness.
-- Currently working on: M4 needs a historical results CSV to produce a backtest report. M3 still needs the API-Football key. Dev server is running on http://localhost:3000.
+- Last completed step: M7 core: the 0/1 knapsack cut optimizer with SAFEST, BALANCED and VALUE modes, locks, exclusions, leg count limits, league cap repair, frontier generation and the PRD 8.4 output contract. 8 optimizer tests, including brute-force comparison on random slips.
+- Currently working on: the cut API and slider UI need the analysis pipeline (M6) first. Football data will use a free provider, to be chosen with the owner. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -142,6 +142,13 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] M7 part 1: cut optimizer
+- What changed: `optimizeCut` in `packages/engine`: log-space knapsack with 0.005 weight buckets, immutable selection chains for reconstruction, optional leg-count dimension, locked and excluded legs, three cost modes, target ceiling, `maxPerLeague` repair, frontier sampling and the full `CutResult` contract. Edge cases: target above slip odds, no reachable subset, fewer legs than the minimum, finished and unanalysable legs.
+- Files touched: `packages/engine/src/optimizer.ts`, `packages/engine/src/optimizer.test.ts`, `packages/engine/src/index.ts`.
+- Verified: 8 optimizer tests pass (brute-force equality on 5 random 12-leg slips, ceiling, determinism, locks, count limits, target-above-slip, statuses, frontier). Total 36 engine tests.
+- Not done yet: cut endpoints and the cut panel slider UI, which depend on M6 analyses.
+- Approved by owner: yes
 
 ### [18 December 2026] M4 part 1: probability engine
 - What changed: `packages/engine` now has the Dixon-Coles model (time-decayed weighted fit, L2 regularisation, rho grid search, zero-sum attacks), the scoreline matrix with the low-score correction, market derivations (1X2, DC, DNB, OU, BTTS, AH with quarter lines, EH, TT, HT, CS), matrix rescaling by iterative proportional fitting, form and context adjustments, shrunk H2H adjustments, power-method de-vigging, log-odds blending by grade, slip metrics and verdict thresholds. Added `scripts/backtest.ts`, which reads a football-data.co.uk CSV and prints Brier, log loss, RPS and a calibration table against the market baseline.

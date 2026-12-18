@@ -2,6 +2,12 @@
 
 Newest first. One entry per milestone or notable choice.
 
+## 18 December 2026 - M7 choices
+- The optimizer keeps immutable selection chains instead of parent pointers, so reconstruction stays correct when the DP table is overwritten.
+- Weight buckets are 0.005 in log space. Exact odds are recomputed after reconstruction, and the next feasible bucket is used if rounding falls under the target.
+- The leg-count dimension is only allocated when `minLegs` or `maxLegs` is set.
+- `maxPerLeague` drops the weakest extra legs and re-solves once.
+
 ## 18 December 2026 - M4 choices
 - Fitting uses averaged gradients per iteration, because the raw summed gradient at learning rate 0.05 diverged on synthetic data.
 - Attack ratings are recentred to sum to zero after every iteration, moving the mean into `mu` so lambdas do not change.
