@@ -3,9 +3,8 @@
 Newest first. One entry per milestone or notable choice.
 
 ## 18 December 2026 - Export investigation
-- Sportybet creates booking codes through the betslip share flow: the UI shows a "Booking Code" dialog with a `shareCode` and share URL, and the betslip state has a `shareCodeOnSuccessLoad` flag.
-- The place-bet call is `POST /orders/order` on the Sportybet host. The share-code creation call is not in the static core bundle (it is lazy-loaded), so it has to be captured live with Playwright: load a slip, open the share/book dialog, record the request and response.
-- Our stored `raw` per Sportybet leg already keeps `eventId`, `marketId`, `outcomeId` and `specifier`, which is what an export request needs.
+- Sportybet export endpoint verified: `POST https://www.sportybet.com/api/ng/orders/share` with `{ selections: [{ eventId, marketId, specifier, outcomeId }] }` returns `{ data: { shareCode, shareURL } }`. This is the same endpoint that loads a shared slip with GET `.../orders/share/{code}`.
+- Our stored `raw` per Sportybet leg keeps `eventId`, `marketId`, `outcomeId` and `specifier`, exactly what the export needs.
 - Bet9ja and BetKing export endpoints are not investigated yet.
 
 ## 18 December 2026 - OG images

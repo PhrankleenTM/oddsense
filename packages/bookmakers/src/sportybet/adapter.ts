@@ -38,7 +38,7 @@ export const sportybetAdapter: BookmakerAdapter = {
   id: "sportybet" as BookmakerId,
   displayName: "Sportybet",
   codePattern: /^[A-Z0-9]{5,12}$/i,
-  supportsExport: false,
+  supportsExport: true,
   importAvailable: true,
 
   async fetchSlip(code: string, _ctx?: FetchCtx): Promise<NormalisedSlip> {
@@ -151,5 +151,39 @@ export const sportybetAdapter: BookmakerAdapter = {
     } catch (error) {
       return { ok: false, latencyMs: Date.now() - started, detail: (error as Error).message };
     }
+  },
+
+  async exportSlip(legs) {
+    const selections = legs.map((leg) => {
+      const raw = (leg.raw ?? {}) as { eventId?: string; marketId?: string; outcomeId?: string; specifier?: string | null };
+      if (!raw.eventId || !raw.marketId || !raw.outcomeId) {
+        throw new AdapterError("UPSTREAM_CHANGED", "A kept leg is missing its Sportybet selection ids.");
+      }
+      return {
+        eventId: raw.eventId,
+        marketId: raw.marketId,
+        specifier: raw.specifier ?? null,
+        outcomeId: raw.outcomeId,
+      };
+    });
+
+    const res = await politeFetch("sportybet", SHARE_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Referer: "https://www.sportybet.com/ng/",
+        Origin: "https://www.sportybet.com",
+      },
+      body: JSON.stringify({ selections }),
+    });
+
+    if (!res.ok) throw new AdapterError("UPSTREAM_UNAVAILABLE", `Sportybet returned ${res.status}.`, true);
+    const json = asDict(await res.json());
+    const data = asDict(json?.data);
+    const code = str(data?.shareCode);
+    if (num(json?.bizCode) !== 10000 || !code) {
+      throw new AdapterError("UPSTREAM_CHANGED", str(json?.message) ?? "Sportybet did not return a booking code.");
+    }
+    return { code, url: str(data?.shareURL) };
   },
 };

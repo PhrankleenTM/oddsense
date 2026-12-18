@@ -28,6 +28,7 @@ export interface FrontierPoint {
 }
 
 export interface CutResponse {
+  id: string;
   totalOdds: number;
   jointProbability: number;
   lift: number;
@@ -76,6 +77,7 @@ export function ResultsView({
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   const [cut, setCut] = useState<CutResponse | null>(null);
   const [cutting, setCutting] = useState(false);
+  const [exported, setExported] = useState<{ code: string; url: string | null } | null>(null);
   const points = frontiers[mode];
   const [index, setIndex] = useState(points.length - 1);
 
@@ -160,6 +162,7 @@ export function ResultsView({
   async function runCut() {
     if (!point) return;
     setCutting(true);
+    setExported(null);
     const res = await fetch(`/api/v1/analyses/${analysisId}/cut`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -173,6 +176,17 @@ export function ResultsView({
     const json = await res.json();
     setCutting(false);
     if (res.ok) setCut(json.data);
+  }
+
+  async function exportCut() {
+    if (!cut) return;
+    const res = await fetch(`/api/v1/cuts/${cut.id}/export`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    const json = await res.json();
+    if (res.ok) setExported(json.data);
   }
 
   return (
@@ -297,6 +311,26 @@ export function ResultsView({
               <span className="font-mono font-bold tabular text-keep">{(cut.jointProbability * 100).toFixed(1)}%</span> chance,{" "}
               <span className="font-mono font-bold tabular text-primary">{cut.lift.toFixed(1)}x</span> lift
               {!cut.reachedTarget && cut.notes.includes("TARGET_ABOVE_SLIP") ? " (target above slip)" : ""}
+            </p>
+          )}
+          {cut && (
+            <button
+              type="button"
+              onClick={() => void exportCut()}
+              className="h-10 rounded-sm border border-line px-3 text-sm font-semibold text-muted hover:text-text"
+            >
+              Export new code
+            </button>
+          )}
+          {exported && (
+            <p className="text-xs">
+              New code{" "}
+              <span className="font-mono text-sm font-bold tracking-wide text-accent">{exported.code}</span>
+              {exported.url && (
+                <a href={exported.url} className="ml-2 font-semibold text-link">
+                  open
+                </a>
+              )}
             </p>
           )}
         </div>
