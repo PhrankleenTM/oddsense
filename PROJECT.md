@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Prediction logging (one row per analysable matched leg before kickoff), settlement of `prediction_log` in the cron run, and the track-record aggregation cron that writes Brier, log loss, calibration buckets and per-verdict hit rates to `track_record_daily`.
-- Currently working on: nothing, waiting for the next direction. Dev server is running on http://localhost:3000.
+- Last completed step: Head-to-head enrichment added to per-leg analysis (ESPN team results, orientation-normalised, shrunk with the engine's H2H adjustment, applied by rescaling the scoreline matrix). On the Aberdeen vs Celtic sample there were fewer than 3 meetings, so it honestly skipped the adjustment.
+- Currently working on: the other group A factors (rest days, motivation, travel, altitude) and the new-code export. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -144,6 +144,12 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] Head to head enrichment
+- What changed: When a leg is matched and rated, the analysis fetches both teams' past results from ESPN (cached per analysis), finds their meetings, normalises home/away orientation, computes home wins, draws and away wins, and applies the engine's shrunk H2H adjustment to 1X2 before rescaling the scoreline matrix. The record is stored in the leg evidence. It is skipped when there are fewer than 3 meetings.
+- Files touched: `apps/web/lib/analysis.ts`, `packages/football-data/src/provider.ts`.
+- Verified: a fresh WRBLUE analysis ran, and the Aberdeen vs Celtic leg stored `h2h: null` because the current-season schedules have fewer than 3 meetings. Typecheck and lint pass.
+- Approved by owner: yes
 
 ### [18 December 2026] Prediction log settlement and track record aggregation
 - What changed: Analyses now write a `prediction_log` row for every analysable matched leg whose kickoff is in the future (model or market-implied probability, grade and verdict). The settlement cron settles those rows alongside tracked legs, sharing one provider call per fixture. Added `POST /api/v1/internal/cron/track-record`, which computes Brier, log loss, 10 bucket calibration and hit rate per verdict from settled predictions and upserts the day into `track_record_daily`, plus a GET for the latest.

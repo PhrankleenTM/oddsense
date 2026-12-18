@@ -1,7 +1,20 @@
-import { analysisEvents, analyses, fixtures, legAnalyses, predictionLog, slipLegs, teamRatings } from "@oddsense/db";
-import { clampProbability, deriveHalfTimeMarket, deriveMarket, scorelineMatrix, slipMetrics, verdictFor, valueEdge } from "@oddsense/engine";
+import { analysisEvents, analyses, fixtures, legAnalyses, leagues, predictionLog, slipLegs, teamRatings, teams } from "@oddsense/db";
+import {
+  clampProbability,
+  derive1x2,
+  deriveHalfTimeMarket,
+  deriveMarket,
+  h2hAdjust1x2,
+  rescaleTo1x2,
+  scorelineMatrix,
+  slipMetrics,
+  verdictFor,
+  valueEdge,
+} from "@oddsense/engine";
 import { and, desc, eq } from "drizzle-orm";
+import type { ProviderFixture } from "@oddsense/football-data";
 import { getDb } from "./db";
+import { getFootballProvider } from "./football";
 
 const STEPS: { step: string; message: string; pct: number }[] = [
   { step: "IMPORTED", message: "Slip loaded", pct: 10 },
@@ -30,6 +43,8 @@ export async function runAnalysis(analysisId: string) {
   }
 
   const perLeg: { pFinal: number; odds: number }[] = [];
+  const teamResultsCache = new Map<string, ProviderFixture[]>();
+  const provider = getFootballProvider();
 
   for (const leg of legs) {
     const odds = Number(leg.odds);
@@ -110,9 +125,56 @@ export async function runAnalysis(analysisId: string) {
       const lh = Math.min(10, Math.exp(mu + homeAdv + Number(homeRating.attack) - Number(awayRating.defence)));
       const la = Math.min(10, Math.exp(mu + Number(awayRating.attack) - Number(homeRating.defence)));
       const matrix = scorelineMatrix(lh, la, rho);
+      let finalMatrix = matrix;
+      let h2hSummary: { n: number; homeWins: number; draws: number; awayWins: number } | null = null;
+
+      try {
+        const [league] = await db.select().from(leagues).where(eq(leagues.id, fixture!.league_id)).limit(1);
+        const [homeTeam] = await db.select().from(teams).where(eq(teams.id, fixture!.home_team_id)).limit(1);
+        const [awayTeam] = await db.select().from(teams).where(eq(teams.id, fixture!.away_team_id)).limit(1);
+
+        if (league && homeTeam && awayTeam && !league.provider_id.startsWith("pending:") && provider.teamResults) {
+          const fetchTeam = async (id: string) => {
+            const cacheKey = `${league.provider_id}:${id}`;
+            const cached = teamResultsCache.get(cacheKey);
+            if (cached) return cached;
+            const rows = await provider.teamResults!(league.provider_id, id);
+            teamResultsCache.set(cacheKey, rows);
+            return rows;
+          };
+
+          const [homeGames, awayGames] = await Promise.all([
+            fetchTeam(homeTeam.provider_id),
+            fetchTeam(awayTeam.provider_id),
+          ]);
+          const awayIds = new Set(awayGames.map((g) => g.providerId));
+          const meetings = homeGames
+            .filter((g) => awayIds.has(g.providerId) && g.homeGoals !== undefined && g.awayGoals !== undefined)
+            .slice(0, 10);
+
+          if (meetings.length >= 3) {
+            let homeWins = 0;
+            let draws = 0;
+            let awayWins = 0;
+            for (const m of meetings) {
+              const atHome = m.homeTeam.id === homeTeam.provider_id;
+              const scored = atHome ? m.homeGoals! : m.awayGoals!;
+              const conceded = atHome ? m.awayGoals! : m.homeGoals!;
+              if (scored > conceded) homeWins++;
+              else if (scored === conceded) draws++;
+              else awayWins++;
+            }
+            h2hSummary = { n: meetings.length, homeWins, draws, awayWins };
+            finalMatrix = rescaleTo1x2(matrix, h2hAdjust1x2(derive1x2(matrix), h2hSummary));
+          }
+        }
+      } catch {
+        // h2h is optional
+      }
+
       const market = leg.market_key!.startsWith("HT:")
         ? deriveHalfTimeMarket(lh, la, rho, leg.market_key!)
-        : deriveMarket(matrix, leg.market_key!);
+        : deriveMarket(finalMatrix, leg.market_key!);
 
       if (market) {
         const pLeg = clampProbability(market.win + market.push);
@@ -138,7 +200,7 @@ export async function runAnalysis(analysisId: string) {
             verdict,
             reason,
             risk_flags: grade === "C" ? ["THIN_DATA"] : [],
-            evidence: { source: "team_ratings", lambdaHome: lh.toFixed(3), lambdaAway: la.toFixed(3), matches: minMatches },
+            evidence: { source: "team_ratings", lambdaHome: lh.toFixed(3), lambdaAway: la.toFixed(3), matches: minMatches, h2h: h2hSummary },
           })
           .onConflictDoNothing();
 

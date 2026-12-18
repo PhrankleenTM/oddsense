@@ -32,6 +32,7 @@ export interface FootballProvider {
   headToHead(homeId: string, awayId: string): Promise<ProviderFixture[]>;
   injuries(fixtureId: string): Promise<unknown[]>;
   odds(fixtureId: string): Promise<unknown[]>;
+  teamResults?(leagueSlug: string, teamId: string): Promise<ProviderFixture[]>;
 }
 
 export class ProviderError extends Error {
