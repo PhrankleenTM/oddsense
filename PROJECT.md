@@ -123,6 +123,8 @@ pnpm test
 
 Deployed on Vercel: project `oddsense`, production URL `https://oddsense-olive.vercel.app`.
 
+Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a fallback when `RESEND_API_KEY` is set.
+
 ## 11. Decisions
 - 18 December 2026: Build in `C:\Users\DELL\Desktop\OddSense` (owner confirmed).
 - 18 December 2026: Name is Oddsense (owner confirmed).
