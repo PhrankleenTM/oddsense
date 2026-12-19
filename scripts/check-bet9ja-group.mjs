@@ -34,8 +34,8 @@ const result = await page.evaluate(async () => {
     count: events.length,
     min: dates[0] ?? null,
     max: dates[dates.length - 1] ?? null,
-    keys: first ? Object.keys(first).slice(0, 25) : [],
-    sample: first ? { N: first.N, D: first.D, STARTDATEUTC: first.STARTDATEUTC, STARTDATE: first.STARTDATE } : null,
+    keys: first ? Object.keys(first) : [],
+    sample: first ? { N: first.N, NN: first.NN, E_NAME: first.E_NAME, HOME: first.HOME, AWAY: first.AWAY, GP: first.GP, D: first.D } : null,
   };
 });
 
