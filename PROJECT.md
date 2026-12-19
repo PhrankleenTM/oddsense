@@ -150,6 +150,13 @@ Deployed on Vercel: project `oddsense`, production URL `https://oddsense-olive.v
 
 ## 14. Change Log
 
+### [20 December 2026] Brand pack, legal pages, responsible use, copy lint
+- What changed: Integrated the Oddsense brand pack into `apps/web/public` (favicons, PWA and maskable icons, Apple touch icon, manifest, browserconfig, OG and Twitter cards, logo SVGs) and wired the metadata (icons, manifest, OG, Twitter, theme colour). Added `/legal/terms`, `/legal/privacy`, `/legal/responsible-use` with a shared legal layout, plus footer links. Added `PATCH /api/v1/me` (name, daily analysis limit) and `POST /api/v1/me/cooloff` (24, 72 or 168 hours, cannot be shortened), with a Responsible use panel on the settings page. Added the banned-phrase copy linter and a CI step.
+- Files touched: `apps/web/public/*`, `apps/web/app/layout.tsx`, `apps/web/app/legal/*`, `apps/web/app/page.tsx`, `apps/web/app/app/settings/page.tsx`, `apps/web/app/api/v1/me/{route,cooloff/route}.ts`, `apps/web/components/responsible-tools.tsx`, `scripts/copy-lint.mjs`, `package.json`, `.github/workflows/ci.yml`.
+- Verified: copy lint passes, typecheck and lint pass.
+- Not done yet: legal copy still needs a lawyer's review, and the support contacts on the responsible use page are owner-supplied.
+- Approved by owner: yes
+
 ### [19 December 2026] Fix cut frontier capped at a single leg
 - What changed: The frontier's upper bound used the highest single-leg odds instead of the full slip product, so the slider never reached the whole slip, the default point picked one leg, and presets or modes above that cap did nothing. It now samples up to the full slip odds and clamps to the reachable weight bucket.
 - Files touched: `packages/engine/src/{optimizer,optimizer.test}.ts`.

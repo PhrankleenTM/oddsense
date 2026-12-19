@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Oddsense</title>
+  <rect width="512" height="512" rx="112.64" fill="#3F5FFF"/>
+  <g transform="translate(92.16 142.572) scale(6.302) translate(-6 -14)">
+    <path d="M14 14H50A8 8 0 0 1 58 22V26.5A5.5 5.5 0 0 0 58 37.5V42A8 8 0 0 1 50 50H14A8 8 0 0 1 6 42V37.5A5.5 5.5 0 0 0 6 26.5V22A8 8 0 0 1 14 14ZM25.515 46.195L45.515 24.195A4.75 4.75 0 0 0 38.485 17.805L18.485 39.805A4.75 4.75 0 0 0 25.515 46.195Z" fill="#FFFFFF" fill-rule="evenodd"/>
+    <path d="M22 43L42 21" stroke="#D2FF4A" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

@@ -12,6 +12,7 @@
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
+    "lint:copy": "node scripts/copy-lint.mjs",
     "backtest": "pnpm --filter @oddsense/engine backtest"
   },
   "devDependencies": {

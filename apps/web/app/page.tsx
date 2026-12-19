@@ -119,6 +119,13 @@ export default async function HomePage() {
       </section>
 
       <footer className="mt-auto border-t border-line py-6 text-xs leading-relaxed text-muted">
+        <nav className="mb-3 flex flex-wrap gap-4 font-semibold" aria-label="Footer">
+          <a href="/how-it-works" className="hover:text-text">How it works</a>
+          <a href="/track-record" className="hover:text-text">Track record</a>
+          <a href="/legal/terms" className="hover:text-text">Terms</a>
+          <a href="/legal/privacy" className="hover:text-text">Privacy</a>
+          <a href="/legal/responsible-use" className="hover:text-text">Responsible use</a>
+        </nav>
         <p className="flex items-start gap-2">
           <ShieldCheck size={14} strokeWidth={1.75} aria-hidden className="mt-0.5 shrink-0" />
           <span>

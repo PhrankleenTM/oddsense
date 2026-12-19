@@ -3,6 +3,8 @@ export const dynamic = "force-dynamic";
 import { plans, subscriptions, usageLedger, users } from "@oddsense/db";
 import { and, count, eq, gte, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { z } from "zod";
+import { fail, ok } from "@/lib/api";
 import { getDb } from "@/lib/db";
 import { getSession } from "@/lib/session";
 
@@ -12,8 +14,7 @@ function lagosDay() {
   return new Date(now.getTime() + offsetMs).toISOString().slice(0, 10);
 }
 
-export async function GET() {
-  const session = await getSession();
+export async function GET() {  const session = await getSession();
   if (!session) {
     return NextResponse.json(
       { error: { code: "UNAUTHENTICATED", message: "Sign in first.", details: {} }, meta: { requestId: crypto.randomUUID() } },
@@ -60,4 +61,29 @@ export async function GET() {
     },
     meta: { requestId: crypto.randomUUID() },
   });
+}
+
+const patchSchema = z.object({
+  name: z.string().trim().min(1).max(60).optional(),
+  dailyAnalysisLimit: z.number().int().positive().nullable().optional(),
+});
+
+export async function PATCH(request: Request) {
+  const session = await getSession();
+  if (!session) return fail("UNAUTHENTICATED", "Sign in first.", 401);
+
+  const parsed = patchSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return fail("VALIDATION_ERROR", "Check the fields.", 400);
+
+  const [after] = await getDb()
+    .update(users)
+    .set({
+      name: parsed.data.name,
+      daily_analysis_limit: parsed.data.dailyAnalysisLimit,
+      updatedAt: new Date(),
+    })
+    .where(eq(users.id, session.user.id))
+    .returning();
+
+  return ok({ name: after!.name, dailyAnalysisLimit: after!.daily_analysis_limit });
 }

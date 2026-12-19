@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Oddsense</title>
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff"/>
+      <path d="M22 43 L42 21" stroke="#000" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+    </mask>
+  </defs>
+  <path d="M14 14H50A8 8 0 0 1 58 22V26.5A5.5 5.5 0 0 0 58 37.5V42A8 8 0 0 1 50 50H14A8 8 0 0 1 6 42V37.5A5.5 5.5 0 0 0 6 26.5V22A8 8 0 0 1 14 14Z" fill="currentColor" mask="url(#cut)"/>
+</svg>
