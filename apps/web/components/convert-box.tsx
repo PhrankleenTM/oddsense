@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 import { ArrowRightLeft, TriangleAlert } from "lucide-react";
 import { useState } from "react";
+import { ScanningTicket } from "./scanning-ticket";
 
 const bookmakers = [
   { id: "sportybet", label: "Sportybet" },
@@ -38,6 +39,7 @@ export function ConvertBox() {
     setBusy(true);
     setError(null);
     setResult(null);
+    const startedAt = Date.now();
     try {
       await fetch("/api/v1/auth/guest", { method: "POST" });
       await fetch("/api/v1/auth/age-confirm", {
@@ -59,6 +61,8 @@ export function ConvertBox() {
     } catch {
       setError("Network problem. Try again.");
     } finally {
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < 1300) await new Promise((resolve) => setTimeout(resolve, 1300 - elapsed));
       setBusy(false);
     }
   }
@@ -110,6 +114,8 @@ export function ConvertBox() {
           {busy ? "Converting" : "Convert code"}
         </button>
       </form>
+
+      {busy && <ScanningTicket />}
 
       {result && (
         <div className="rounded-lg border border-line bg-surface p-4 sm:p-5">

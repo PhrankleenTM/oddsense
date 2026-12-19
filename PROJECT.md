@@ -147,6 +147,12 @@ pnpm test
 
 ## 14. Change Log
 
+### [18 December 2026] Converting animation
+- What changed: Clicking Convert now shows the ticket scanning animation while the request runs, for at least 1.3 seconds.
+- Files touched: `apps/web/components/convert-box.tsx`.
+- Verified: typecheck and lint pass.
+- Approved by owner: yes
+
 ### [18 December 2026] Converter foundation
 - What changed: Added `/convert` (public page, linked from the landing header) and `POST /api/v1/convert`. Guests are allowed after the 18+ confirmation. Same-bookmaker conversions return the original code. Cross-bookmaker conversions return a per-leg warning list and no code, because the target bookmaker's event search is not built yet.
 - Files touched: `apps/web/app/convert/page.tsx`, `apps/web/components/convert-box.tsx`, `apps/web/app/api/v1/convert/route.ts`, `apps/web/app/page.tsx`.
