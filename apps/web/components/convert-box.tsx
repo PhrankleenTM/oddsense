@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 import { ArrowRightLeft, TriangleAlert } from "lucide-react";
 import { useState } from "react";
-import { ScanningTicket } from "./scanning-ticket";
+import { MergingTicket } from "./merging-ticket";
 
 const bookmakers = [
   { id: "sportybet", label: "Sportybet" },
@@ -115,7 +115,7 @@ export function ConvertBox() {
         </button>
       </form>
 
-      {busy && <ScanningTicket />}
+      {busy && <MergingTicket />}
 
       {result && (
         <div className="rounded-lg border border-line bg-surface p-4 sm:p-5">

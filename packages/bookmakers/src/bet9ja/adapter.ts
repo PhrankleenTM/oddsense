@@ -1,10 +1,12 @@
 import type { BookmakerId } from "@oddsense/shared";
+import { matchFixture } from "@oddsense/football-data";
 import { isOpen, recordFailure, recordSuccess } from "../circuit-breaker";
 import { politeFetch } from "../http";
 import { AdapterError, type BookmakerAdapter, type FetchCtx, type NormalisedLeg, type NormalisedSlip } from "../types";
 import { mapBet9jaMarket } from "./market-map";
 
 const COUPON_URL = "https://coupon.bet9ja.com/mobile/feapi/CouponAjax/GetBookABetCoupon";
+const BUNDLE_URL = "https://sports.bet9ja.com/mobile/feapi/PalimpsestAjax/GetEventsInDailyBundleV3?SPORTID=1&DISP=1000&DISPH=0&LIMIT=500";
 
 type Dict = Record<string, unknown>;
 
@@ -136,6 +138,64 @@ export const bet9jaAdapter: BookmakerAdapter = {
     }
   },
 
+  async resolveSelections(legs) {
+    const bundle = await loadBundle();
+    const candidates = bundle.events.map((e) => {
+      const [home, away] = String(e.N ?? "").split(" - ");
+      const kickoff = `${String(e.D ?? "").replace(" ", "T")}Z`;
+      return {
+        id: String(e.ID),
+        home: home ?? "",
+        away: away ?? "",
+        league: "",
+        kickoffAt: new Date(kickoff).toISOString(),
+      };
+    });
+    const byId = new Map(bundle.events.map((e) => [String(e.ID), e]));
+    const resolved: NormalisedLeg[] = [];
+    const dropped: { leg: NormalisedLeg; reason: string }[] = [];
+
+    for (const leg of legs) {
+      if (!leg.marketKey) {
+        dropped.push({ leg, reason: "Market is not supported" });
+        continue;
+      }
+      const match = matchFixture(
+        { home: leg.homeTeam, away: leg.awayTeam, kickoffUtc: leg.kickoffUtc },
+        candidates,
+      );
+      if (!match) {
+        dropped.push({ leg, reason: "Game not found at Bet9ja" });
+        continue;
+      }
+      const event = byId.get(match.fixtureId);
+      const keys = selectionKeysFor(leg.marketKey);
+      const key = keys.find((k) => event?.O && event.O[k] !== undefined);
+      const odds = key && event ? Number(event.O[key]) : NaN;
+      if (!event || !key || !Number.isFinite(odds)) {
+        dropped.push({ leg, reason: "Market not offered at Bet9ja" });
+        continue;
+      }
+
+      resolved.push({
+        ...leg,
+        odds,
+        marketLabelRaw: marketNameFor(key, bundle.markets) || leg.marketLabelRaw,
+        raw: {
+          selectionKey: `${event.ID}$${key}`,
+          E_ID: event.ID,
+          E_C: event.C,
+          M_NAME: marketNameFor(key, bundle.markets),
+          SGN: leg.pickLabelRaw,
+          V: event.O[key],
+          STARTDATEUTC: event.D,
+        },
+      });
+    }
+
+    return { resolved, dropped };
+  },
+
   async exportSlip(legs) {
     const evs: Record<string, unknown> = {};
     const oddsMap: Record<string, string> = {};
@@ -218,3 +278,72 @@ export const bet9jaAdapter: BookmakerAdapter = {
     return { code, url: `https://sports.bet9ja.com/Mobile/?bookABetCode=${code}` };
   },
 };
+
+interface BundleEvent {
+  ID: unknown;
+  D: unknown;
+  N: unknown;
+  C: unknown;
+  O: Record<string, string>;
+}
+
+interface Bundle {
+  events: BundleEvent[];
+  markets: Map<string, string>;
+}
+
+let bundleCache: { at: number; data: Bundle } | null = null;
+
+async function loadBundle(): Promise<Bundle> {
+  if (bundleCache && Date.now() - bundleCache.at < 5 * 60 * 1000) return bundleCache.data;
+
+  const res = await politeFetch("bet9ja", BUNDLE_URL, {
+    headers: { Referer: "https://sports.bet9ja.com/", Origin: "https://sports.bet9ja.com" },
+  });
+  if (!res.ok) throw new AdapterError("UPSTREAM_UNAVAILABLE", `Bet9ja returned ${res.status}.`, true);
+
+  const json = asDict(await res.json());
+  const data = asDict(json?.D);
+  const markets = new Map<string, string>();
+  if (Array.isArray(data?.MK)) {
+    for (const mk of data.MK as Dict[]) {
+      const id = str(mk.ID);
+      const name = str(mk.NAME);
+      if (id && name) markets.set(id, name);
+    }
+  }
+  const events: BundleEvent[] = Array.isArray(data?.E)
+    ? (data.E as Dict[]).map((e) => ({
+        ID: e.ID,
+        D: e.D,
+        N: e.N,
+        C: e.C,
+        O: (asDict(e.O) ?? {}) as Record<string, string>,
+      }))
+    : [];
+
+  const bundle = { events, markets };
+  bundleCache = { at: Date.now(), data: bundle };
+  return bundle;
+}
+
+function marketNameFor(key: string, markets: Map<string, string>): string {
+  for (const [id, name] of markets) {
+    if (key === id || key.startsWith(`${id}@`) || key.startsWith(`${id}_`)) return name;
+  }
+  return "";
+}
+
+function selectionKeysFor(marketKey: string): string[] {
+  const [type, a, b, c] = marketKey.split(":");
+  if (type === "1X2") return a === "HOME" ? ["S_1X2_1"] : a === "DRAW" ? ["S_1X2_X"] : ["S_1X2_2"];
+  if (type === "DC") return [`S_DC_${a}`];
+  if (type === "OU") return [`S_OU@${a}_${b === "OVER" ? "O" : "U"}`];
+  if (type === "BTTS") return a === "YES" ? ["S_GGNG_Y"] : ["S_GGNG_N"];
+  if (type === "DNB") return a === "HOME" ? ["S_DNB_1"] : ["S_DNB_2"];
+  if (type === "HT") {
+    if (a === "OU") return [`S_OU1T@${b}_${c === "OVER" ? "O" : "U"}`];
+    if (a === "1X2") return [`S_1X21T_${b === "HOME" ? "1" : b === "DRAW" ? "X" : "2"}`];
+  }
+  return [];
+}

@@ -49,6 +49,11 @@ export interface FetchCtx {
   signal?: AbortSignal;
 }
 
+export interface ResolveResult {
+  resolved: NormalisedLeg[];
+  dropped: { leg: NormalisedLeg; reason: string }[];
+}
+
 export interface BookmakerAdapter {
   id: BookmakerId;
   displayName: string;
@@ -58,6 +63,7 @@ export interface BookmakerAdapter {
   fetchSlip(code: string, ctx?: FetchCtx): Promise<NormalisedSlip>;
   healthCheck(): Promise<{ ok: boolean; latencyMs: number; detail?: string }>;
   exportSlip?(legs: NormalisedLeg[]): Promise<{ code: string; url?: string }>;
+  resolveSelections?(legs: NormalisedLeg[]): Promise<ResolveResult>;
 }
 
 export interface RawSlip {

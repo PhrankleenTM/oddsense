@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Converter foundation: public `/convert` page, `POST /api/v1/convert`, guest access with 18+ confirmation, same-bookmaker pass-through and per-leg warnings for cross-bookmaker targets. Verified: Sportybet to Sportybet returned the original code, Sportybet to Bet9ja returned warnings and no code.
-- Currently working on: Phase B, per-bookmaker event search so cross-bookmaker conversion can actually rebuild selections. Dev server is running on http://localhost:3000.
+- Last completed step: Cross-bookmaker conversion works for a Bet9ja target. Verified: Sportybet WRBLUE converted to Bet9ja code 66BVC3M with 4 legs; unsupported markets were dropped with per-leg reasons. The convert screen also has its own merging-ticket animation.
+- Currently working on: conversion to Sportybet and BetKing targets (their resolveSelections is not built), and more Bet9ja market keys. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -146,6 +146,13 @@ pnpm test
 ## 14. Change Log
 
 ## 14. Change Log
+
+### [18 December 2026] Real code conversion to Bet9ja
+- What changed: The Bet9ja adapter can now resolve legs at Bet9ja. It loads the daily events bundle (cached 5 minutes), matches each game by team names and kickoff, finds the equivalent selection key for 1X2, Double Chance, Over/Under, BTTS, Draw No Bet and half-time markets, and swaps in Bet9ja's own odds and selection ids. The convert route then creates a real Bet9ja code from the resolved legs and reports every dropped leg with a reason. The converting screen now uses a distinct merging-ticket animation (two halves sliding together) instead of the scan line.
+- Files touched: `packages/bookmakers/src/{bet9ja/adapter,types}.ts`, `apps/web/app/api/v1/convert/route.ts`, `apps/web/components/{convert-box,merging-ticket}.tsx`.
+- Verified: Sportybet WRBLUE converted to Bet9ja code 66BVC3M with 4 legs. Typecheck and lint pass.
+- Not done yet: converting to Sportybet or BetKing, and more exotic Bet9ja market keys.
+- Approved by owner: yes
 
 ### [18 December 2026] Converting animation
 - What changed: Clicking Convert now shows the ticket scanning animation while the request runs, for at least 1.3 seconds.

@@ -13,6 +13,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@oddsense/football-data": "workspace:^",
     "@oddsense/shared": "workspace:*"
   },
   "devDependencies": {

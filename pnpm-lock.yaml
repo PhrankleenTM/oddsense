@@ -93,6 +93,9 @@ importers:
 
   packages/bookmakers:
     dependencies:
+      '@oddsense/football-data':
+        specifier: workspace:^
+        version: link:../football-data
       '@oddsense/shared':
         specifier: workspace:*
         version: link:../shared

@@ -34,7 +34,6 @@ export async function POST(request: Request) {
     }
   }
 
-  const source = getAdapter(bookmaker).displayName;
   const target = getAdapter(targetBookmaker).displayName;
 
   if (bookmaker === targetBookmaker) {
@@ -51,19 +50,41 @@ export async function POST(request: Request) {
     return response;
   }
 
-  const warnings = slip.legs.map(
-    (leg) => `${leg.homeTeam} vs ${leg.awayTeam} (${leg.marketLabelRaw}): could not be located at ${target}.`,
-  );
-  warnings.push(`Code conversion from ${source} to ${target} is not available yet. Phase B adds event search per bookmaker.`);
+  const targetAdapter = getAdapter(targetBookmaker);
+  const warnings: string[] = [];
+  let convertedCode: string | null = null;
+  let convertedLegs = 0;
+
+  if (!targetAdapter.resolveSelections || !targetAdapter.exportSlip) {
+    warnings.push(`Code conversion to ${target} is not available yet.`);
+  } else {
+    try {
+      const { resolved, dropped } = await targetAdapter.resolveSelections(slip.legs);
+      for (const d of dropped) {
+        warnings.push(`${d.leg.homeTeam} vs ${d.leg.awayTeam} (${d.leg.marketLabelRaw}): ${d.reason}.`);
+      }
+      if (resolved.length === 0) {
+        warnings.push("No legs could be converted.");
+      } else {
+        const exported = await targetAdapter.exportSlip(resolved);
+        convertedCode = exported.code;
+        convertedLegs = resolved.length;
+      }
+    } catch (error) {
+      warnings.push((error as Error).message);
+    }
+  }
 
   const response = ok({
     sourceBookmaker: bookmaker,
     targetBookmaker,
     code,
-    convertedCode: null,
-    legCount: 0,
+    convertedCode,
+    legCount: convertedLegs,
     warnings,
-    note: "Nothing was converted. No code was created.",
+    note: convertedCode
+      ? `New ${target} code with ${convertedLegs} legs. Odds are ${target}'s when you paste it.`
+      : "Nothing was converted. No code was created.",
   });
   applyCookie(response, actor.cookieToSet);
   return response;
