@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: BetKing export capture attempted. A selection was added and a Book action clicked, but BetKing made no bet API call, so no code creation request was captured.
-- Currently working on: BetKing export likely needs a signed-in betslip or a different button. Sportybet and Bet9ja export already work. Dev server is running on http://localhost:3000.
+- Last completed step: The export panel now lets you pick Sportybet, Bet9ja or BetKing, creates a code for the chosen bookmaker where supported, and offers "Copy slip text" for BetKing (verified: text export produced the kept leg, odds and chance).
+- Currently working on: cross-bookmaker conversion is not possible with the stored selection ids. A code can only be created at the bookmaker the slip came from unless we add per-bookmaker event search and mapping. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -144,6 +144,15 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+## 14. Change Log
+
+### [18 December 2026] Export selector and text fallback
+- What changed: The results screen now has bookmaker pills (Sportybet, Bet9ja, BetKing), a Get code button, and a Copy slip text button. Added `GET /api/v1/cuts/:id/text`, which returns the kept legs as formatted text with total odds and joint chance. BetKing code creation stays disabled with an explanation.
+- Files touched: `apps/web/components/results-view.tsx`, `apps/web/app/api/v1/cuts/[id]/text/route.ts`.
+- Verified: text export returned the kept leg (Carlisle United vs Aldershot Town FC, Home or Away, 1.11) with 90.09% chance. Typecheck and lint pass.
+- Not done yet: converting a slip from one bookmaker to another bookmaker's code.
+- Approved by owner: yes
 
 ### [18 December 2026] BetKing export capture attempt
 - What changed: Added a Playwright capture script for the BetKing book flow (navigates to the sportsbook, adds a selection, clicks Book).

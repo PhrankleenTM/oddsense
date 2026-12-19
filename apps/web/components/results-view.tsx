@@ -78,6 +78,8 @@ export function ResultsView({
   const [cut, setCut] = useState<CutResponse | null>(null);
   const [cutting, setCutting] = useState(false);
   const [exported, setExported] = useState<{ code: string; url: string | null } | null>(null);
+  const [exportBookmaker, setExportBookmaker] = useState<"sportybet" | "bet9ja" | "betking">("sportybet");
+  const [copied, setCopied] = useState(false);
   const points = frontiers[mode];
   const [index, setIndex] = useState(points.length - 1);
 
@@ -183,10 +185,20 @@ export function ResultsView({
     const res = await fetch(`/api/v1/cuts/${cut.id}/export`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({}),
+      body: JSON.stringify({ bookmaker: exportBookmaker }),
     });
     const json = await res.json();
     if (res.ok) setExported(json.data);
+  }
+
+  async function copyText() {
+    if (!cut) return;
+    const res = await fetch(`/api/v1/cuts/${cut.id}/text`);
+    const json = await res.json();
+    if (!res.ok) return;
+    await navigator.clipboard?.writeText(json.data.text).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
   return (
@@ -314,13 +326,45 @@ export function ResultsView({
             </p>
           )}
           {cut && (
-            <button
-              type="button"
-              onClick={() => void exportCut()}
-              className="h-10 rounded-sm border border-line px-3 text-sm font-semibold text-muted hover:text-text"
-            >
-              Export new code
-            </button>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {(["sportybet", "bet9ja", "betking"] as const).map((b) => (
+                <button
+                  key={b}
+                  type="button"
+                  aria-pressed={exportBookmaker === b}
+                  onClick={() => {
+                    setExportBookmaker(b);
+                    setExported(null);
+                  }}
+                  className={cn(
+                    "rounded-full border px-2.5 py-1 text-xs font-semibold capitalize",
+                    exportBookmaker === b ? "border-primary bg-primary/10 text-text" : "border-line text-muted",
+                  )}
+                >
+                  {b}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => void exportCut()}
+                disabled={exportBookmaker === "betking"}
+                className="h-8 rounded-sm border border-line px-3 text-xs font-semibold text-muted hover:text-text disabled:opacity-50"
+              >
+                Get code
+              </button>
+              <button
+                type="button"
+                onClick={() => void copyText()}
+                className="h-8 rounded-sm border border-line px-3 text-xs font-semibold text-muted hover:text-text"
+              >
+                {copied ? "Copied" : "Copy slip text"}
+              </button>
+            </div>
+          )}
+          {cut && exportBookmaker === "betking" && (
+            <p className="mt-1 text-[11px] text-muted">
+              BetKing code creation needs a funded account. Copy the text and rebuild the slip there.
+            </p>
           )}
           {exported && (
             <p className="text-xs">
