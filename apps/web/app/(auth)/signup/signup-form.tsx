@@ -1,5 +1,7 @@
 "use client";
 
+import { GoogleIcon } from "@/components/google-icon";
+
 import { signIn, signUp } from "@/lib/auth-client";
 import Link from "next/link";
 import { useState } from "react";
@@ -77,7 +79,8 @@ export function SignupForm() {
 
       {process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true" && (
         <button type="button" onClick={() => signIn.social({ provider: "google", callbackURL: "/app" })}
-          className="mt-3 h-12 w-full rounded-sm border border-line text-sm font-semibold text-muted transition-colors hover:text-text">
+          className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-sm border border-line text-sm font-semibold text-muted transition-colors hover:text-text">
+          <GoogleIcon />
           Continue with Google
         </button>
       )}
