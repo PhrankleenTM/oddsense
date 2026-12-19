@@ -43,7 +43,7 @@ export const auth = betterAuth({
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: "Oddsense <no-reply@oddsense.app>",
+          from: env.EMAIL_FROM ?? "Oddsense <onboarding@resend.dev>",
           to: user.email,
           subject: "Verify your Oddsense email",
           html: `<p>Welcome to Oddsense. Confirm your email:</p><p><a href="${url}">Verify email</a></p>`,

@@ -22,6 +22,8 @@ const schema = z.object({
   INNGEST_EVENT_KEY: optionalString,
   INNGEST_SIGNING_KEY: optionalString,
   RESEND_API_KEY: optionalString,
+  EMAIL_FROM: optionalString,
+  NEXT_PUBLIC_GOOGLE_ENABLED: optionalString,
   SENTRY_DSN: optionalString,
   NEXT_PUBLIC_POSTHOG_KEY: optionalString,
   CRON_SECRET: optionalString,

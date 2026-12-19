@@ -1,6 +1,6 @@
 "use client";
 
-import { signUp } from "@/lib/auth-client";
+import { signIn, signUp } from "@/lib/auth-client";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -74,6 +74,13 @@ export function SignupForm() {
         className="mt-5 h-12 w-full rounded-sm bg-primary text-sm font-semibold text-primary-fg transition-colors hover:bg-primary-hover disabled:opacity-60">
         {busy ? "Creating account" : "Create account"}
       </button>
+
+      {process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true" && (
+        <button type="button" onClick={() => signIn.social({ provider: "google", callbackURL: "/app" })}
+          className="mt-3 h-12 w-full rounded-sm border border-line text-sm font-semibold text-muted transition-colors hover:text-text">
+          Continue with Google
+        </button>
+      )}
 
       <p className="mt-4 text-center text-sm text-muted">
         Already have one?{" "}

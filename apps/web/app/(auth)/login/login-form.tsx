@@ -46,6 +46,13 @@ export function LoginForm() {
         {busy ? "Signing in" : "Sign in"}
       </button>
 
+      {process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true" && (
+        <button type="button" onClick={() => signIn.social({ provider: "google", callbackURL: "/app" })}
+          className="mt-3 h-12 w-full rounded-sm border border-line text-sm font-semibold text-muted transition-colors hover:text-text">
+          Continue with Google
+        </button>
+      )}
+
       <div className="mt-4 flex items-center justify-between text-sm">
         <Link href="/forgot-password" className="text-muted hover:text-text">Forgot password?</Link>
         <Link href="/signup" className="font-semibold text-link">Create account</Link>
