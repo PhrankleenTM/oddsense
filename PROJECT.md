@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Cross-bookmaker conversion works for a Bet9ja target. Verified: Sportybet WRBLUE converted to Bet9ja code 66BVC3M with 4 legs; unsupported markets were dropped with per-leg reasons. The convert screen also has its own merging-ticket animation.
-- Currently working on: conversion to Sportybet and BetKing targets (their resolveSelections is not built), and more Bet9ja market keys. Dev server is running on http://localhost:3000.
+- Last completed step: Sportybet target resolver implemented (matches a leg against the Sportybet events feed and maps the market to Sportybet's own market and outcome ids). It could not be verified live because the feed had no upcoming events at test time, only started ones.
+- Currently working on: a date-aware Sportybet event catalog. Bet9ja remains the only verified conversion target. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -147,6 +147,13 @@ pnpm test
 ## 14. Change Log
 
 ## 14. Change Log
+
+### [18 December 2026] Sportybet target resolver
+- What changed: The Sportybet adapter can resolve a leg at Sportybet. It reads the live/prematch events feed (5 minute cache), matches by teams and kickoff, maps the canonical market through the same market map used on import, and returns Sportybet's market and outcome ids with its own odds. The convert route uses it automatically.
+- Files touched: `packages/bookmakers/src/sportybet/adapter.ts`.
+- Verified: typecheck and lint pass. Live verification was not possible because the feed had no upcoming events at test time, only started ones.
+- Not done yet: a date-aware Sportybet catalog, so conversion covers more than the current window.
+- Approved by owner: yes
 
 ### [18 December 2026] Fix app pages crashing without a session
 - What changed: Added `requireSession()` and switched every `/app` page from `getSession()` plus non-null assertions to it. Pages can render in parallel with the layout, so the previous code could read a null session and throw.

@@ -1,10 +1,12 @@
 import type { BookmakerId } from "@oddsense/shared";
+import { matchFixture } from "@oddsense/football-data";
 import { isOpen, recordFailure, recordSuccess } from "../circuit-breaker";
 import { politeFetch } from "../http";
 import { AdapterError, type BookmakerAdapter, type FetchCtx, type NormalisedLeg, type NormalisedSlip } from "../types";
 import { mapSportybetMarket } from "./market-map";
 
 const SHARE_URL = "https://www.sportybet.com/api/ng/orders/share";
+const EVENTS_URL = "https://www.sportybet.com/api/ng/factsCenter/liveOrPrematchEvents?sportId=sr:sport:1";
 
 type Dict = Record<string, unknown>;
 
@@ -153,6 +155,81 @@ export const sportybetAdapter: BookmakerAdapter = {
     }
   },
 
+  async resolveSelections(legs) {
+    const feed = await loadEventsFeed();
+    const candidates = feed
+      .map((event) => ({
+        id: str(event.eventId) ?? "",
+        home: str(event.homeTeamName) ?? "",
+        away: str(event.awayTeamName) ?? "",
+        league: str(asDict(asDict(asDict(event.sport)?.category)?.tournament)?.name) ?? "",
+        kickoffAt: new Date(num(event.estimateStartTime) ?? Date.now()).toISOString(),
+      }))
+      .filter((c) => c.id && c.home && c.away);
+
+    const byId = new Map(feed.map((e) => [str(e.eventId) ?? "", e]));
+    const resolved: NormalisedLeg[] = [];
+    const dropped: { leg: NormalisedLeg; reason: string }[] = [];
+    const notes: string[] = [];
+
+    for (const leg of legs) {
+      if (!leg.marketKey) {
+        dropped.push({ leg, reason: "Market is not supported" });
+        continue;
+      }
+      const match = matchFixture(
+        { home: leg.homeTeam, away: leg.awayTeam, league: leg.league, kickoffUtc: leg.kickoffUtc },
+        candidates,
+      );
+      if (!match) {
+        dropped.push({ leg, reason: "Game not found at Sportybet" });
+        continue;
+      }
+      const event = byId.get(match.fixtureId);
+      if (!event) {
+        dropped.push({ leg, reason: "Game not found at Sportybet" });
+        continue;
+      }
+
+      let hit: { odds: number; raw: Record<string, unknown> } | null = null;
+      for (const market of list(event.markets)) {
+        const marketLabel = str(market.desc) ?? str(market.name) ?? "";
+        const specifier = str(market.specifier);
+        for (const outcome of list(market.outcomes)) {
+          const odds = num(outcome.odds);
+          const pickLabel = str(outcome.desc) ?? "";
+          if (!odds) continue;
+          const mapped = mapSportybetMarket(marketLabel, pickLabel, specifier);
+          if (mapped.marketKey !== leg.marketKey) continue;
+          hit = {
+            odds,
+            raw: {
+              eventId: event.eventId,
+              marketId: market.id,
+              outcomeId: outcome.id,
+              specifier: specifier ?? null,
+            },
+          };
+          break;
+        }
+        if (hit) break;
+      }
+
+      if (!hit) {
+        dropped.push({ leg, reason: "Market not offered at Sportybet" });
+        continue;
+      }
+
+      if (leg.marketKey.startsWith("HT:")) {
+        notes.push(`${leg.homeTeam} vs ${leg.awayTeam}: half-time market mapped to Sportybet.`);
+      }
+
+      resolved.push({ ...leg, odds: hit.odds, raw: hit.raw });
+    }
+
+    return { resolved, dropped, notes };
+  },
+
   async exportSlip(legs) {
     const selections = legs.map((leg) => {
       const raw = (leg.raw ?? {}) as { eventId?: string; marketId?: string; outcomeId?: string; specifier?: string | null };
@@ -187,3 +264,27 @@ export const sportybetAdapter: BookmakerAdapter = {
     return { code, url: str(data?.shareURL) };
   },
 };
+
+let feedCache: { at: number; events: Dict[] } | null = null;
+
+async function loadEventsFeed(): Promise<Dict[]> {
+  if (feedCache && Date.now() - feedCache.at < 5 * 60 * 1000) return feedCache.events;
+
+  const res = await politeFetch("sportybet", EVENTS_URL);
+  if (!res.ok) throw new AdapterError("UPSTREAM_UNAVAILABLE", `Sportybet returned ${res.status}.`, true);
+
+  const json = asDict(await res.json());
+  const events: Dict[] = [];
+  if (Array.isArray(json?.data)) {
+    for (const group of json.data as Dict[]) {
+      for (const event of list(group.events)) {
+        const start = num(event.estimateStartTime) ?? 0;
+        if (start && start < Date.now() - 5 * 60 * 1000) continue;
+        events.push(event);
+      }
+    }
+  }
+
+  feedCache = { at: Date.now(), events };
+  return events;
+}
