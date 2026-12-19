@@ -4,6 +4,7 @@ import { display, sans, mono } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: "Oddsense - Cut the nonsense",
   description:
     "Paste a booking code, see the real chance of every game, and trim the slip to the odds you want.",
