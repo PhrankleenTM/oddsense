@@ -154,9 +154,17 @@ export const bet9jaAdapter: BookmakerAdapter = {
     const byId = new Map(bundle.events.map((e) => [String(e.ID), e]));
     const resolved: NormalisedLeg[] = [];
     const dropped: { leg: NormalisedLeg; reason: string }[] = [];
+    const notes: string[] = [];
 
     for (const leg of legs) {
-      if (!leg.marketKey) {
+      let effectiveKey = leg.marketKey;
+      if (!effectiveKey) {
+        effectiveKey = fallbackMarketKey(leg.marketLabelRaw, leg.pickLabelRaw);
+        if (effectiveKey) {
+          notes.push(`${leg.homeTeam} vs ${leg.awayTeam}: ${leg.marketLabelRaw} is not offered, converted as ${effectiveKey}.`);
+        }
+      }
+      if (!effectiveKey) {
         dropped.push({ leg, reason: "Market is not supported" });
         continue;
       }
@@ -169,7 +177,7 @@ export const bet9jaAdapter: BookmakerAdapter = {
         continue;
       }
       const event = byId.get(match.fixtureId);
-      const keys = selectionKeysFor(leg.marketKey);
+      const keys = selectionKeysFor(effectiveKey);
       const key = keys.find((k) => event?.O && event.O[k] !== undefined);
       const odds = key && event ? Number(event.O[key]) : NaN;
       if (!event || !key || !Number.isFinite(odds)) {
@@ -193,7 +201,7 @@ export const bet9jaAdapter: BookmakerAdapter = {
       });
     }
 
-    return { resolved, dropped };
+    return { resolved, dropped, notes };
   },
 
   async exportSlip(legs) {
@@ -334,8 +342,7 @@ function marketNameFor(key: string, markets: Map<string, string>): string {
   return "";
 }
 
-function selectionKeysFor(marketKey: string): string[] {
-  const [type, a, b, c] = marketKey.split(":");
+function selectionKeysFor(marketKey: string): string[] {  const [type, a, b, c] = marketKey.split(":");
   if (type === "1X2") return a === "HOME" ? ["S_1X2_1"] : a === "DRAW" ? ["S_1X2_X"] : ["S_1X2_2"];
   if (type === "DC") return [`S_DC_${a}`];
   if (type === "OU") return [`S_OU@${a}_${b === "OVER" ? "O" : "U"}`];
@@ -346,4 +353,26 @@ function selectionKeysFor(marketKey: string): string[] {
     if (a === "1X2") return [`S_1X21T_${b === "HOME" ? "1" : b === "DRAW" ? "X" : "2"}`];
   }
   return [];
+}
+
+function fallbackMarketKey(marketLabel: string, pickLabel: string): string | null {
+  const m = marketLabel.toLowerCase();
+  const p = pickLabel.toLowerCase();
+
+  if (m.includes("1x2") && !m.includes("&")) {
+    if (p.includes("home")) return "1X2:HOME";
+    if (p.includes("draw")) return "1X2:DRAW";
+    if (p.includes("away")) return "1X2:AWAY";
+  }
+  if (m.includes("double chance") && !m.includes("&")) {
+    if (p.includes("home") && p.includes("draw")) return "DC:1X";
+    if (p.includes("home") && p.includes("away")) return "DC:12";
+    if (p.includes("draw") && p.includes("away")) return "DC:X2";
+  }
+  if (m.startsWith("over/under") && !m.includes("half") && !m.includes("&")) {
+    const line = p.match(/\d+(?:\.\d+)?/)?.[0];
+    const side = p.includes("over") ? "OVER" : p.includes("under") ? "UNDER" : null;
+    if (line && side) return `OU:${line}:${side}`;
+  }
+  return null;
 }

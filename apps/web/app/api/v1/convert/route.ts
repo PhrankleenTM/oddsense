@@ -59,7 +59,8 @@ export async function POST(request: Request) {
     warnings.push(`Code conversion to ${target} is not available yet.`);
   } else {
     try {
-      const { resolved, dropped } = await targetAdapter.resolveSelections(slip.legs);
+      const { resolved, dropped, notes } = await targetAdapter.resolveSelections(slip.legs);
+      warnings.push(...notes);
       for (const d of dropped) {
         warnings.push(`${d.leg.homeTeam} vs ${d.leg.awayTeam} (${d.leg.marketLabelRaw}): ${d.reason}.`);
       }

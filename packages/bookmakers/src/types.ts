@@ -52,6 +52,7 @@ export interface FetchCtx {
 export interface ResolveResult {
   resolved: NormalisedLeg[];
   dropped: { leg: NormalisedLeg; reason: string }[];
+  notes: string[];
 }
 
 export interface BookmakerAdapter {

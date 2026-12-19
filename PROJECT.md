@@ -147,6 +147,12 @@ pnpm test
 
 ## 14. Change Log
 
+### [18 December 2026] Convert enhanced markets to their base market
+- What changed: When a leg has no canonical market key, the Bet9ja resolver now falls back to the base market implied by the label (1X2, Double Chance, full-time Over/Under) and reports a warning for each such leg. Team-total and combo markets are still dropped.
+- Files touched: `packages/bookmakers/src/{bet9ja/adapter,types}.ts`, `apps/web/app/api/v1/convert/route.ts`.
+- Verified: WRBLUE converted to Bet9ja code 66BVVBZ with 8 legs (previously 4). Typecheck and lint pass.
+- Approved by owner: yes
+
 ### [18 December 2026] Real code conversion to Bet9ja
 - What changed: The Bet9ja adapter can now resolve legs at Bet9ja. It loads the daily events bundle (cached 5 minutes), matches each game by team names and kickoff, finds the equivalent selection key for 1X2, Double Chance, Over/Under, BTTS, Draw No Bet and half-time markets, and swaps in Bet9ja's own odds and selection ids. The convert route then creates a real Bet9ja code from the resolved legs and reports every dropped leg with a reason. The converting screen now uses a distinct merging-ticket animation (two halves sliding together) instead of the scan line.
 - Files touched: `packages/bookmakers/src/{bet9ja/adapter,types}.ts`, `apps/web/app/api/v1/convert/route.ts`, `apps/web/components/{convert-box,merging-ticket}.tsx`.
