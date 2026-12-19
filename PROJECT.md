@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Sportybet code export is live. `POST /api/v1/cuts/:id/export` creates a new booking code from the kept legs. Verified end to end: cut 9f30d751 exported code NHNSFX. Bet9ja and BetKing export are not supported yet.
-- Currently working on: nothing, waiting for the next direction. Dev server is running on http://localhost:3000.
+- Last completed step: Sportybet export works. Bet9ja export capture was attempted but the browser automation did not manage to add a selection to the betslip, so the place-bet request (where Bet9ja creates the code) was not captured.
+- Currently working on: Bet9ja export capture needs a fresh booking code and a better interaction script. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -144,6 +144,13 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] Bet9ja export capture attempt
+- What changed: Added a Playwright capture script for the Bet9ja Book Bet flow. Static bundle analysis showed the booking code is produced inside the place-bet flow (`BookingCodeFromPlacebet`), not a separate endpoint.
+- Files touched: `scripts/capture-bet9ja-export.mjs` (new).
+- Verified: the script loaded the site but could not click a live selection, so no place-bet request was captured. No adapter changes.
+- Not done yet: Bet9ja export, BetKing export.
+- Approved by owner: yes
 
 ### [18 December 2026] Sportybet code export
 - What changed: Captured the live Sportybet share request with Playwright. It is `POST https://www.sportybet.com/api/ng/orders/share` with `{ selections: [{ eventId, marketId, specifier, outcomeId }] }`, returning `data.shareCode` and `data.shareURL`. Implemented `exportSlip` in the Sportybet adapter and `POST /api/v1/cuts/:id/export`, which checks ownership, loads the kept legs, calls the adapter, stores the exported code on the cut and returns the code, URL, bookmaker and expiry. Added an "Export new code" button to the results screen.
