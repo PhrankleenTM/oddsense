@@ -3,7 +3,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { ChartLine, History, Scissors, Settings } from "lucide-react";
 import Link from "next/link";
 import { getDb } from "@/lib/db";
-import { getSession } from "@/lib/session";
+import { requireSession } from "@/lib/session";
 
 const shortcuts = [
   { href: "/app/history", label: "History", icon: History },
@@ -12,21 +12,21 @@ const shortcuts = [
 ];
 
 export default async function AppHomePage() {
-  const session = await getSession();
+  const session = await requireSession();
   const db = getDb();
-  const [profile] = await db.select().from(users).where(eq(users.id, session!.user.id)).limit(1);
+  const [profile] = await db.select().from(users).where(eq(users.id, session.user.id)).limit(1);
 
   const [sub] = await db
     .select({ plan: plans })
     .from(subscriptions)
     .innerJoin(plans, eq(plans.code, subscriptions.plan_code))
-    .where(and(eq(subscriptions.user_id, session!.user.id), inArray(subscriptions.status, ["active", "past_due"])))
+    .where(and(eq(subscriptions.user_id, session.user.id), inArray(subscriptions.status, ["active", "past_due"])))
     .limit(1);
 
   const [used] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(usageLedger)
-    .where(and(eq(usageLedger.user_id, session!.user.id), eq(usageLedger.action, "ANALYSIS")));
+    .where(and(eq(usageLedger.user_id, session.user.id), eq(usageLedger.action, "ANALYSIS")));
 
   const plan = sub?.plan ?? (await db.select().from(plans).where(eq(plans.code, "free")).limit(1))[0];
   const entitlements = (plan?.entitlements ?? {}) as Record<string, unknown>;

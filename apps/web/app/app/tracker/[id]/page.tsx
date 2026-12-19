@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
-import { getSession } from "@/lib/session";
+import { requireSession } from "@/lib/session";
 
 const outcomeStyle: Record<string, string> = {
   PENDING: "border-line text-muted",
@@ -15,13 +15,13 @@ const outcomeStyle: Record<string, string> = {
 
 export default async function TrackedSlipPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await getSession();
+  const session = await requireSession();
   const db = getDb();
 
   const [slip] = await db
     .select()
     .from(trackedSlips)
-    .where(and(eq(trackedSlips.id, id), eq(trackedSlips.user_id, session!.user.id)))
+    .where(and(eq(trackedSlips.id, id), eq(trackedSlips.user_id, session.user.id)))
     .limit(1);
   if (!slip) notFound();
 

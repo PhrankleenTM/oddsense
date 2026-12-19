@@ -3,15 +3,15 @@ import { desc, eq } from "drizzle-orm";
 import { History } from "lucide-react";
 import Link from "next/link";
 import { getDb } from "@/lib/db";
-import { getSession } from "@/lib/session";
+import { requireSession } from "@/lib/session";
 
 export default async function HistoryPage() {
-  const session = await getSession();
+  const session = await requireSession();
   const rows = await getDb()
     .select({ analysis: analyses, slip: slips })
     .from(analyses)
     .innerJoin(slips, eq(slips.id, analyses.slip_id))
-    .where(eq(analyses.user_id, session!.user.id))
+    .where(eq(analyses.user_id, session.user.id))
     .orderBy(desc(analyses.created_at))
     .limit(50);
 

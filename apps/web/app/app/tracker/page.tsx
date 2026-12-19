@@ -3,7 +3,7 @@ import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { ChartLine } from "lucide-react";
 import { getDb } from "@/lib/db";
-import { getSession } from "@/lib/session";
+import { requireSession } from "@/lib/session";
 
 const statusStyle: Record<string, string> = {
   PENDING: "text-muted border-line",
@@ -14,11 +14,11 @@ const statusStyle: Record<string, string> = {
 };
 
 export default async function TrackerPage() {
-  const session = await getSession();
+  const session = await requireSession();
   const rows = await getDb()
     .select()
     .from(trackedSlips)
-    .where(eq(trackedSlips.user_id, session!.user.id))
+    .where(eq(trackedSlips.user_id, session.user.id))
     .orderBy(desc(trackedSlips.created_at));
 
   return (

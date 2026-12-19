@@ -2,12 +2,12 @@ import { plans, users } from "@oddsense/db";
 import { eq } from "drizzle-orm";
 import Link from "next/link";
 import { getDb } from "@/lib/db";
-import { getSession } from "@/lib/session";
+import { requireSession } from "@/lib/session";
 
 export default async function SettingsPage() {
-  const session = await getSession();
+  const session = await requireSession();
   const db = getDb();
-  const [profile] = await db.select().from(users).where(eq(users.id, session!.user.id)).limit(1);
+  const [profile] = await db.select().from(users).where(eq(users.id, session.user.id)).limit(1);
   const planRows = await db.select().from(plans);
 
   return (

@@ -4,17 +4,17 @@ import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { ResultsView, type Mode, type ResultLeg } from "@/components/results-view";
 import { getDb } from "@/lib/db";
-import { getSession } from "@/lib/session";
+import { requireSession } from "@/lib/session";
 
 export default async function AnalysisPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await getSession();
+  const session = await requireSession();
   const db = getDb();
 
   const [analysis] = await db
     .select()
     .from(analyses)
-    .where(and(eq(analyses.id, id), eq(analyses.user_id, session!.user.id)))
+    .where(and(eq(analyses.id, id), eq(analyses.user_id, session.user.id)))
     .limit(1);
   if (!analysis) notFound();
 

@@ -3,19 +3,19 @@ import { and, eq, isNull } from "drizzle-orm";
 import { CircleCheck, CircleHelp, CircleX } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
-import { getSession } from "@/lib/session";
+import { requireSession } from "@/lib/session";
 import { FixMatch } from "@/components/fix-match";
 import { AnalyseButton } from "@/components/analyse-button";
 
 export default async function SlipReviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await getSession();
+  const session = await requireSession();
   const db = getDb();
 
   const [slip] = await db
     .select()
     .from(slips)
-    .where(and(eq(slips.id, id), eq(slips.user_id, session!.user.id), isNull(slips.deleted_at)))
+    .where(and(eq(slips.id, id), eq(slips.user_id, session.user.id), isNull(slips.deleted_at)))
     .limit(1);
 
   if (!slip) notFound();

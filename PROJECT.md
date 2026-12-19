@@ -148,6 +148,12 @@ pnpm test
 
 ## 14. Change Log
 
+### [18 December 2026] Fix app pages crashing without a session
+- What changed: Added `requireSession()` and switched every `/app` page from `getSession()` plus non-null assertions to it. Pages can render in parallel with the layout, so the previous code could read a null session and throw.
+- Files touched: `apps/web/lib/session.ts` and 7 pages under `apps/web/app/app/`.
+- Verified: logged-out `/app` now renders the login page with no error. Typecheck and lint pass.
+- Approved by owner: yes
+
 ### [18 December 2026] Convert enhanced markets to their base market
 - What changed: When a leg has no canonical market key, the Bet9ja resolver now falls back to the base market implied by the label (1X2, Double Chance, full-time Over/Under) and reports a warning for each such leg. Team-total and combo markets are still dropped.
 - Files touched: `packages/bookmakers/src/{bet9ja/adapter,types}.ts`, `apps/web/app/api/v1/convert/route.ts`.
