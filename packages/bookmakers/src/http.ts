@@ -1,6 +1,6 @@
 export const bookmakerHosts: Record<string, string[]> = {
   sportybet: ["www.sportybet.com"],
-  bet9ja: ["coupon.bet9ja.com", "sports.bet9ja.com"],
+  bet9ja: ["coupon.bet9ja.com", "sports.bet9ja.com", "apigw.bet9ja.com"],
   betking: ["www.betking.com"],
 };
 

@@ -4,8 +4,9 @@ Newest first. One entry per milestone or notable choice.
 
 ## 18 December 2026 - Export investigation
 - Sportybet export endpoint verified: `POST https://www.sportybet.com/api/ng/orders/share` with `{ selections: [{ eventId, marketId, specifier, outcomeId }] }` returns `{ data: { shareCode, shareURL } }`. This is the same endpoint that loads a shared slip with GET `.../orders/share/{code}`.
-- Our stored `raw` per Sportybet leg keeps `eventId`, `marketId`, `outcomeId` and `specifier`, exactly what the export needs.
-- Bet9ja and BetKing export endpoints are not investigated yet.
+- Bet9ja export endpoint verified: `POST https://apigw.bet9ja.com/sportsbook/placebet/BookABetV2?source=mobile` with `BETSLIP=<urlencoded JSON>&IS_PASSBET=0`. The new code is `data[0].RIS`.
+- Our stored `raw` per leg keeps the selection ids both exports need. Bet9ja now stores the full selection entry.
+- BetKing export endpoint is not investigated yet.
 
 ## 18 December 2026 - OG images
 - Share images use `next/og` on the Node runtime with a bundled static TTF (Archivo Black). The variable Bricolage font failed to render in Satori.

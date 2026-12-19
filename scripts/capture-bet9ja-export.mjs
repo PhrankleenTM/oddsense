@@ -23,6 +23,24 @@ page.on("request", (req) => {
   captured.push({ method: req.method(), url, body: req.postData() ?? null });
 });
 
+page.on("response", async (res) => {
+  if (res.url().includes("BookABetV2")) {
+    try {
+      const text = await res.text();
+      fs.writeFileSync("bet9ja-bookabet-response.json", text);
+      const j = JSON.parse(text);
+      const d = j.data?.[0] ?? {};
+      console.log("TOP KEYS", Object.keys(j));
+      console.log("DATA KEYS", Object.keys(d));
+      for (const [k, v] of Object.entries(d)) {
+        if (/code|coupon/i.test(k)) console.log("FIELD", k, JSON.stringify(v).slice(0, 300));
+      }
+    } catch (e) {
+      console.log("response read failed", e.message);
+    }
+  }
+});
+
 await page.goto(`https://sports.bet9ja.com/Mobile/?bookABetCode=${code}`, {
   waitUntil: "domcontentloaded",
   timeout: 90000,

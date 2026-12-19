@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Captured Bet9ja's Book A Bet request: `POST https://apigw.bet9ja.com/sportsbook/placebet/BookABetV2?source=mobile` with a `BETSLIP` form field (URL-encoded JSON with `BETS`, `EVS` and `IMPERSONIZE`). No adapter change yet because our stored raw leg data is missing some selection metadata the request needs.
-- Currently working on: storing the full Bet9ja selection metadata at import, then rebuilding the Book A Bet payload. Dev server is running on http://localhost:3000.
+- Last completed step: Bet9ja export works. The Book A Bet payload is built from the stored selection metadata and the new code is read from the response `RIS`. Verified end to end through the adapter: imported public code 66BN9GK (2 legs) and exported new code 66BPGKC.
+- Currently working on: BetKing export is the last remaining bookmaker. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -144,6 +144,13 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] Bet9ja code export
+- What changed: The Bet9ja adapter stores the full selection entry at import (event code, market code, names, kickoff, odds) and now implements `exportSlip`. It rebuilds the `BETSLIP` payload (`BETS` plus `EVS`) for the kept legs and posts it to `https://apigw.bet9ja.com/sportsbook/placebet/BookABetV2?source=mobile`. The new booking code is `data[0].RIS` in the response. The generic `/api/v1/cuts/:id/export` route works for it unchanged.
+- Files touched: `packages/bookmakers/src/{bet9ja/adapter,http}.ts`, `packages/bookmakers/package.json`.
+- Verified: through the adapter, public code 66BN9GK imported 2 legs and exported new code 66BPGKC. Typecheck, lint and 16 bookmaker tests pass.
+- Not done yet: BetKing export.
+- Approved by owner: yes
 
 ### [18 December 2026] Bet9ja export capture
 - What changed: Pulled a public booking code from Bet9ja's tipster feed, loaded it in the betslip and captured the Book A Bet request.

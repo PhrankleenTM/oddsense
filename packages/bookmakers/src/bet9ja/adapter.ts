@@ -31,7 +31,7 @@ export const bet9jaAdapter: BookmakerAdapter = {
   id: "bet9ja" as BookmakerId,
   displayName: "Bet9ja",
   codePattern: /^[A-Z0-9]{6,16}$/i,
-  supportsExport: false,
+  supportsExport: true,
   importAvailable: true,
 
   async fetchSlip(code: string, _ctx?: FetchCtx): Promise<NormalisedSlip> {
@@ -102,7 +102,7 @@ export const bet9jaAdapter: BookmakerAdapter = {
         pickLabelRaw: selectionName,
         odds,
         status: Number.isFinite(startsAt) && startsAt > Date.now() ? "UPCOMING" : "UNKNOWN",
-        raw: { selectionKey, marketId: s.marketId, oddsCustomTransKey: s.oddsCustomTransKey },
+        raw: { ...s, selectionKey },
       });
     }
 
@@ -134,5 +134,87 @@ export const bet9jaAdapter: BookmakerAdapter = {
     } catch (error) {
       return { ok: false, latencyMs: Date.now() - started, detail: (error as Error).message };
     }
+  },
+
+  async exportSlip(legs) {
+    const evs: Record<string, unknown> = {};
+    const oddsMap: Record<string, string> = {};
+
+    for (const leg of legs) {
+      const raw = (leg.raw ?? {}) as Record<string, unknown>;
+      const selectionKey = typeof raw.selectionKey === "string" ? raw.selectionKey : undefined;
+      const eventId = raw.E_ID;
+      const eventCode = raw.E_C;
+      if (!selectionKey || eventId === undefined || eventCode === undefined) {
+        throw new AdapterError("UPSTREAM_CHANGED", "A kept leg is missing Bet9ja selection details. Re-import the slip.");
+      }
+      const sid = selectionKey.split("$")[1] ?? "";
+      const kickoff = leg.kickoffUtc ? new Date(leg.kickoffUtc) : new Date();
+      const pad = (n: number) => String(n).padStart(2, "0");
+      const startdate = `${kickoff.getUTCFullYear()}/${pad(kickoff.getUTCMonth() + 1)}/${pad(kickoff.getUTCDate())} ${pad(kickoff.getUTCHours())}:${pad(kickoff.getUTCMinutes())}:${pad(kickoff.getUTCSeconds())}`;
+
+      evs[selectionKey] = {
+        id: selectionKey,
+        eventId: Number(eventId),
+        eventCode: String(eventCode),
+        eventName: `${leg.homeTeam} v ${leg.awayTeam}`,
+        market: leg.marketLabelRaw,
+        sid,
+        sign: null,
+        GN: leg.league ?? "",
+        leagueName: leg.league ?? "",
+        SG: null,
+        startdate,
+        oddValue: String(leg.odds),
+        hnd: "",
+        sportName: "Soccer",
+      };
+      oddsMap[selectionKey] = String(leg.odds);
+    }
+
+    const totalOdds = legs.reduce((acc, leg) => acc * leg.odds, 1);
+    const stake = 150;
+    const betslip = {
+      BETS: [
+        {
+          BSTYPE: 0,
+          TAB: 0,
+          NUMLINES: legs.length,
+          COMB: 1,
+          TYPE: legs.length,
+          STAKE: stake,
+          POTWINMIN: totalOdds * stake,
+          POTWINMAX: totalOdds * stake,
+          BONUSMIN: 0,
+          BONUSMAX: 0,
+          ODDMIN: totalOdds,
+          ODDMAX: totalOdds,
+          ODDS: oddsMap,
+          FIXED: {},
+        },
+      ],
+      EVS: evs,
+      IMPERSONIZE: 0,
+    };
+
+    const body = `BETSLIP=${encodeURIComponent(JSON.stringify(betslip))}&IS_PASSBET=0`;
+    const res = await politeFetch("bet9ja", "https://apigw.bet9ja.com/sportsbook/placebet/BookABetV2?source=mobile", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+        Referer: "https://sports.bet9ja.com/",
+        Origin: "https://sports.bet9ja.com",
+      },
+      body,
+    });
+
+    if (!res.ok) throw new AdapterError("UPSTREAM_UNAVAILABLE", `Bet9ja returned ${res.status}.`, true);
+    const json = asDict(await res.json());
+    const first = Array.isArray(json?.data) ? asDict(json.data[0]) : null;
+    const code = str(first?.RIS);
+    if (num(json?.status) !== 1 || !code) {
+      throw new AdapterError("UPSTREAM_CHANGED", "Bet9ja did not return a booking code.");
+    }
+    return { code, url: `https://sports.bet9ja.com/Mobile/?bookABetCode=${code}` };
   },
 };
