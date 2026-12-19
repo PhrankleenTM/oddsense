@@ -148,6 +148,12 @@ pnpm test
 
 ## 14. Change Log
 
+### [19 December 2026] Odds based event matching and bookmaker brief
+- What changed: Bet9ja group events are now matched without team names, using kickoff within 15 minutes plus the implied probability of the same market (best candidate must be within 0.12 and at least 0.04 clear of the next). Added `docs/BOOKMAKER-BRIEF.md`, a one-page integration brief for affiliate and API conversations.
+- Files touched: `packages/bookmakers/src/bet9ja/adapter.ts`, `docs/BOOKMAKER-BRIEF.md`.
+- Verified: WRBLUE converted to Bet9ja code 66DKZ6T with 10 legs (was 8). Typecheck, lint and all tests pass.
+- Approved by owner: yes
+
 ### [18 December 2026] Sportybet target resolver
 - What changed: The Sportybet adapter can resolve a leg at Sportybet. It reads the live/prematch events feed (5 minute cache), matches by teams and kickoff, maps the canonical market through the same market map used on import, and returns Sportybet's market and outcome ids with its own odds. The convert route uses it automatically.
 - Files touched: `packages/bookmakers/src/sportybet/adapter.ts`.

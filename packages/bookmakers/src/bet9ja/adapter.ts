@@ -172,13 +172,28 @@ export const bet9jaAdapter: BookmakerAdapter = {
         { home: leg.homeTeam, away: leg.awayTeam, kickoffUtc: leg.kickoffUtc },
         candidates,
       );
-      if (!match) {
+      let event: BundleEvent | null = match ? byId.get(match.fixtureId) ?? null : null;
+      let forcedKey: string | undefined;
+
+      if (!event) {
+        const gid = findGroupId(leg.league, bundle.groups);
+        if (gid) {
+          const groupEvents = await loadGroup(gid);
+          const picked = pickEventByOdds(groupEvents, leg, effectiveKey);
+          if (picked) {
+            event = picked.event;
+            forcedKey = picked.key;
+          }
+        }
+      }
+
+      if (!event) {
         dropped.push({ leg, reason: "Game not found at Bet9ja" });
         continue;
       }
-      const event = byId.get(match.fixtureId);
+
       const keys = selectionKeysFor(effectiveKey);
-      const key = keys.find((k) => event?.O && event.O[k] !== undefined);
+      const key = forcedKey ?? keys.find((k) => event!.O[k] !== undefined);
       const odds = key && event ? Number(event.O[key]) : NaN;
       if (!event || !key || !Number.isFinite(odds)) {
         dropped.push({ leg, reason: "Market not offered at Bet9ja" });
@@ -298,9 +313,26 @@ interface BundleEvent {
 interface Bundle {
   events: BundleEvent[];
   markets: Map<string, string>;
+  groups: Map<string, string>;
 }
 
 let bundleCache: { at: number; data: Bundle } | null = null;
+const groupCache = new Map<string, { at: number; events: BundleEvent[] }>();
+
+function normaliseLeague(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function findGroupId(league: string | undefined, groups: Map<string, string>): string | undefined {
+  if (!league) return undefined;
+  const wanted = normaliseLeague(league);
+  const exact = groups.get(wanted);
+  if (exact) return exact;
+  for (const [name, id] of groups) {
+    if (name.includes(wanted) || wanted.includes(name)) return id;
+  }
+  return undefined;
+}
 
 async function loadBundle(): Promise<Bundle> {
   if (bundleCache && Date.now() - bundleCache.at < 5 * 60 * 1000) return bundleCache.data;
@@ -330,7 +362,14 @@ async function loadBundle(): Promise<Bundle> {
       }))
     : [];
 
-  const bundle = { events, markets };
+  const groups = new Map<string, string>();
+  for (const event of data?.E && Array.isArray(data.E) ? (data.E as Dict[]) : []) {
+    const gn = str(event.GN);
+    const gid = event.GID;
+    if (gn && gid !== undefined) groups.set(normaliseLeague(gn), String(gid));
+  }
+
+  const bundle = { events, markets, groups };
   bundleCache = { at: Date.now(), data: bundle };
   return bundle;
 }
@@ -375,4 +414,59 @@ function fallbackMarketKey(marketLabel: string, pickLabel: string): string | nul
     if (line && side) return `OU:${line}:${side}`;
   }
   return null;
+}
+
+async function loadGroup(gid: string): Promise<BundleEvent[]> {
+  const cached = groupCache.get(gid);
+  if (cached && Date.now() - cached.at < 5 * 60 * 1000) return cached.events;
+
+  const res = await politeFetch(
+    "bet9ja",
+    `https://sports.bet9ja.com/mobile/feapi/PalimpsestAjax/GetEventsInGroupV2?GROUPID=${gid}&DISP=0&GROUPMARKETID=1`,
+    { headers: { Referer: "https://sports.bet9ja.com/", Origin: "https://sports.bet9ja.com" } },
+  );
+  if (!res.ok) throw new AdapterError("UPSTREAM_UNAVAILABLE", `Bet9ja returned ${res.status}.`, true);
+
+  const json = asDict(await res.json());
+  const data = asDict(json?.D);
+  const events: BundleEvent[] = Array.isArray(data?.E)
+    ? (data.E as Dict[]).map((e) => ({
+        ID: e.ID,
+        D: e.D,
+        N: e.N,
+        C: e.C,
+        O: (asDict(e.O) ?? {}) as Record<string, string>,
+      }))
+    : [];
+  groupCache.set(gid, { at: Date.now(), events });
+  return events;
+}
+
+function pickEventByOdds(
+  events: BundleEvent[],
+  leg: NormalisedLeg,
+  marketKey: string,
+): { event: BundleEvent; key: string; confidence: number } | null {
+  const kickoff = new Date(leg.kickoffUtc).getTime();
+  const keys = selectionKeysFor(marketKey);
+  const pSource = 1 / leg.odds;
+  const scored: { event: BundleEvent; key: string; distance: number }[] = [];
+
+  for (const event of events) {
+    const start = new Date(`${String(event.D ?? "").replace(" ", "T")}Z`).getTime();
+    if (!Number.isFinite(start) || Math.abs(start - kickoff) > 15 * 60 * 1000) continue;
+    for (const key of keys) {
+      const target = Number(event.O[key]);
+      if (!Number.isFinite(target) || target <= 1) continue;
+      scored.push({ event, key, distance: Math.abs(pSource - 1 / target) });
+      break;
+    }
+  }
+
+  scored.sort((a, b) => a.distance - b.distance);
+  const best = scored[0];
+  if (!best || best.distance > 0.12) return null;
+  const second = scored[1];
+  if (second && second.distance - best.distance < 0.04) return null;
+  return { event: best.event, key: best.key, confidence: 1 - best.distance };
 }

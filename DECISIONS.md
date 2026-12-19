@@ -2,6 +2,11 @@
 
 Newest first. One entry per milestone or notable choice.
 
+## 19 December 2026 - Name-free Bet9ja matching
+- Bet9ja's group endpoint has future events but no team names. Instead of names, a group event is matched by kickoff time (within 15 minutes) and price similarity for the same market key.
+- A candidate is accepted only if its implied probability is within 0.12 of the source leg and at least 0.04 better than the runner-up. Otherwise the leg is dropped with a warning.
+- This is riskier than name matching, so the thresholds are deliberately strict. League mapping still comes from today's bundle.
+
 ## 18 December 2026 - Export investigation
 - Sportybet export endpoint verified: `POST https://www.sportybet.com/api/ng/orders/share` with `{ selections: [{ eventId, marketId, specifier, outcomeId }] }` returns `{ data: { shareCode, shareURL } }`. This is the same endpoint that loads a shared slip with GET `.../orders/share/{code}`.
 - Bet9ja export endpoint verified: `POST https://apigw.bet9ja.com/sportsbook/placebet/BookABetV2?source=mobile` with `BETSLIP=<urlencoded JSON>&IS_PASSBET=0`. The new code is `data[0].RIS`.
