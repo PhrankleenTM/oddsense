@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: The export panel now lets you pick Sportybet, Bet9ja or BetKing, creates a code for the chosen bookmaker where supported, and offers "Copy slip text" for BetKing (verified: text export produced the kept leg, odds and chance).
-- Currently working on: cross-bookmaker conversion is not possible with the stored selection ids. A code can only be created at the bookmaker the slip came from unless we add per-bookmaker event search and mapping. Dev server is running on http://localhost:3000.
+- Last completed step: Converter foundation: public `/convert` page, `POST /api/v1/convert`, guest access with 18+ confirmation, same-bookmaker pass-through and per-leg warnings for cross-bookmaker targets. Verified: Sportybet to Sportybet returned the original code, Sportybet to Bet9ja returned warnings and no code.
+- Currently working on: Phase B, per-bookmaker event search so cross-bookmaker conversion can actually rebuild selections. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -146,6 +146,13 @@ pnpm test
 ## 14. Change Log
 
 ## 14. Change Log
+
+### [18 December 2026] Converter foundation
+- What changed: Added `/convert` (public page, linked from the landing header) and `POST /api/v1/convert`. Guests are allowed after the 18+ confirmation. Same-bookmaker conversions return the original code. Cross-bookmaker conversions return a per-leg warning list and no code, because the target bookmaker's event search is not built yet.
+- Files touched: `apps/web/app/convert/page.tsx`, `apps/web/components/convert-box.tsx`, `apps/web/app/api/v1/convert/route.ts`, `apps/web/app/page.tsx`.
+- Verified: Sportybet to Sportybet returned WRBLUE with 29 legs. Sportybet to Bet9ja returned "Nothing was converted" with 29 leg warnings plus the phase note. Typecheck and lint pass.
+- Not done yet: Phase B event search per bookmaker and Phase C more markets and bookmakers.
+- Approved by owner: yes
 
 ### [18 December 2026] Export selector and text fallback
 - What changed: The results screen now has bookmaker pills (Sportybet, Bet9ja, BetKing), a Get code button, and a Copy slip text button. Added `GET /api/v1/cuts/:id/text`, which returns the kept legs as formatted text with total odds and joint chance. BetKing code creation stays disabled with an explanation.

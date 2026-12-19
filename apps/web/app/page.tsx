@@ -42,6 +42,9 @@ export default async function HomePage() {
               Sign in
             </Link>
           )}
+          <Link href="/convert" className="hidden rounded-sm px-3 py-2 text-sm font-semibold text-muted transition-colors hover:text-text sm:block">
+            Convert
+          </Link>
           <Link
             href={session ? "/app" : "/signup"}
             className="rounded-sm bg-primary px-3 py-2 text-sm font-semibold text-primary-fg transition-colors hover:bg-primary-hover"
