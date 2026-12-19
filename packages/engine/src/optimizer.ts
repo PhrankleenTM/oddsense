@@ -361,13 +361,14 @@ function buildResult(
 function buildFrontier(allLegs: OptimizerLeg[], prepared: Prepared, solved: Solved, options: OptimizerOptions): FrontierPoint[] {
   const points = options.frontierPoints ?? 60;
   const minOdds = Math.min(...allLegs.filter((l) => l.status !== "FINISHED").map((l) => l.odds), 1.01);
-  const maxOdds = Math.max(...allLegs.map((l) => l.odds), minOdds * 2);
+  const fullOdds = allLegs.filter((l) => l.status !== "FINISHED").reduce((acc, l) => acc * l.odds, 1);
+  const maxOdds = Math.max(fullOdds, minOdds * 2);
   const out: FrontierPoint[] = [];
 
   for (let i = 0; i < points; i++) {
     const t = points === 1 ? 0 : i / (points - 1);
     const target = minOdds * Math.pow(maxOdds / minOdds, t);
-    const bucket = Math.max(0, Math.ceil(Math.log(target) / RESOLUTION));
+    const bucket = Math.min(solved.totalWeight, Math.max(0, Math.ceil(Math.log(target) / RESOLUTION)));
     const best = bestAtOrAbove(solved.states, bucket, solved.totalWeight);
     if (!best) continue;
     const indices = chainToLegs(best.state.node);

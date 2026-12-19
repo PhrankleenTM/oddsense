@@ -148,6 +148,12 @@ pnpm test
 
 ## 14. Change Log
 
+### [19 December 2026] Fix cut frontier capped at a single leg
+- What changed: The frontier's upper bound used the highest single-leg odds instead of the full slip product, so the slider never reached the whole slip, the default point picked one leg, and presets or modes above that cap did nothing. It now samples up to the full slip odds and clamps to the reachable weight bucket.
+- Files touched: `packages/engine/src/{optimizer,optimizer.test}.ts`.
+- Verified: new test confirms the frontier reaches the full slip. All 47 engine tests pass.
+- Approved by owner: yes
+
 ### [19 December 2026] Odds based event matching and bookmaker brief
 - What changed: Bet9ja group events are now matched without team names, using kickoff within 15 minutes plus the implied probability of the same market (best candidate must be within 0.12 and at least 0.04 clear of the next). Added `docs/BOOKMAKER-BRIEF.md`, a one-page integration brief for affiliate and API conversations.
 - Files touched: `packages/bookmakers/src/bet9ja/adapter.ts`, `docs/BOOKMAKER-BRIEF.md`.

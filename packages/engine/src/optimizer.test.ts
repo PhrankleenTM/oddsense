@@ -102,6 +102,14 @@ describe("optimizeCut", () => {
     expect(result.dropped.find((l) => l.legId === legs[2]!.id)?.reason).toBe("FINISHED");
   });
 
+  it("builds a frontier that reaches the full slip", () => {
+    const legs = randomLegs(10, 23);
+    const full = legs.reduce((acc, l) => acc * l.odds, 1);
+    const result = optimizeCut(legs, { targetMin: 2, frontierPoints: 30 });
+    const highest = Math.max(...result.frontier.map((p) => p.totalOdds));
+    expect(highest).toBeGreaterThan(full * 0.99);
+  });
+
   it("builds a frontier", () => {
     const legs = randomLegs(12, 19);
     const result = optimizeCut(legs, { targetMin: 5, frontierPoints: 20 });
