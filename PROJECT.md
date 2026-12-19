@@ -132,7 +132,7 @@ pnpm test
 3. Exact start date and pace for the milestones.
 
 ## 13. Known Issues
-- Bet9ja conversion only searches today's daily events bundle. Games on other days are reported as "Game not found at Bet9ja" even when they exist. The bundle endpoint ignores date parameters, so a Bet9ja search endpoint is needed to cover other days.
+- Bet9ja conversion only searches today's daily events bundle. Verified: even at LIMIT 5000 the bundle returns 615 events, all dated today (19 Dec 2026, max 22:30). The endpoint ignores date parameters, so games on other days cannot be found yet.
 - Sportybet reports `displayTotalOdds` 1425.91 for WRBLUE, but multiplying the leg odds gives 1280.89. We store the computed product and keep the raw payload. Needs a decision later.
 - Most bookmaker markets on real slips are enhanced or combination types (1UP, Early Goals, half-time, combos). They are marked unanalysable until the engine supports them.
 - BetKing and Sportybet real slips mostly carry enhanced markets, so a big share of legs will be unanalysable at launch.
