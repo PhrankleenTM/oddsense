@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { slips } from "@oddsense/db";
 import { and, desc, eq, isNull, lt } from "drizzle-orm";
 import { getDb } from "@/lib/db";

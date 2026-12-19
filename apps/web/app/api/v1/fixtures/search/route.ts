@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { fail, ok } from "@/lib/api";
 import { getFootballProvider } from "@/lib/football";
 import { getSession } from "@/lib/session";

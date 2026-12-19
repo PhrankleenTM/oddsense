@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { bookmakerHealth } from "@oddsense/db";
 import { allAdapters } from "@oddsense/bookmakers";
 import { getDb } from "@/lib/db";

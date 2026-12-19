@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { bookmakerHealth, slipLegs, slips, teamAliases, teams } from "@oddsense/db";
 import { AdapterError, getAdapter } from "@oddsense/bookmakers";
 import { EspnProvider, espnSlugForLeague, matchFixture, type ProviderFixture } from "@oddsense/football-data";

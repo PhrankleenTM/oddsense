@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { users } from "@oddsense/db";
 import { desc, eq, ilike, or } from "drizzle-orm";
 import { z } from "zod";

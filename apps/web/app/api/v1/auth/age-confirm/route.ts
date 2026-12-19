@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { guestSessions, users } from "@oddsense/db";
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";

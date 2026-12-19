@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { predictionLog, trackRecordDaily } from "@oddsense/db";
 import { desc, ne } from "drizzle-orm";
 import { fail, ok } from "@/lib/api";

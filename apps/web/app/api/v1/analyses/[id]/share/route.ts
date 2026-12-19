@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { analyses, shares } from "@oddsense/db";
 import { and, eq } from "drizzle-orm";
 import { randomBytes } from "node:crypto";

@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { trackedLegs, trackedSlips } from "@oddsense/db";
 import { and, eq } from "drizzle-orm";
 import { fail, ok } from "@/lib/api";

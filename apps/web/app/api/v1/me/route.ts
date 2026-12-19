@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { plans, subscriptions, usageLedger, users } from "@oddsense/db";
 import { and, count, eq, gte, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";

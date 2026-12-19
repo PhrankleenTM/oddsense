@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { clientIp, createGuestSession, getGuestSession, GUEST_COOKIE, hashIp, signedCookieValue } from "@/lib/guest";

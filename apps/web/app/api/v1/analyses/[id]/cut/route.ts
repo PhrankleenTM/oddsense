@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { analyses, cuts, legAnalyses, slipLegs, usageLedger } from "@oddsense/db";
 import { optimizeCut, type OptimizerLeg } from "@oddsense/engine";
 import { eq } from "drizzle-orm";

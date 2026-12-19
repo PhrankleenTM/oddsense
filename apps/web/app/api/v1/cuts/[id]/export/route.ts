@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { analyses, cuts, slipLegs, slips } from "@oddsense/db";
 import { getAdapter } from "@oddsense/bookmakers";
 import { BOOKMAKERS } from "@oddsense/shared";

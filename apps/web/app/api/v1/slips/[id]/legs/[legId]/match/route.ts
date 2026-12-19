@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { slipLegs, slips, teamAliases } from "@oddsense/db";
 import { baseName } from "@oddsense/football-data";
 import { and, eq } from "drizzle-orm";

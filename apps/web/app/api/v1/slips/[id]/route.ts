@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { slipLegs, slips } from "@oddsense/db";
 import { eq } from "drizzle-orm";
 import { z } from "zod";

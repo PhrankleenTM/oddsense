@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { AdapterError, getAdapter, type NormalisedSlip } from "@oddsense/bookmakers";
 import { BOOKMAKERS } from "@oddsense/shared";
 import { NextResponse } from "next/server";

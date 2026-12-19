@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { analyses, guestSessions, plans, slips, subscriptions, usageLedger, users } from "@oddsense/db";
 import { and, count, desc, eq, gte, inArray } from "drizzle-orm";
 import { z } from "zod";
