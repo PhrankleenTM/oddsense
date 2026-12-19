@@ -30,9 +30,22 @@ if (await input.count()) {
   if (await icon.count()) {
     await icon.click().catch(() => {});
     await page.waitForTimeout(3000);
-    const anyInput = page.locator("input").first();
-    if (await anyInput.count()) await anyInput.fill("Arsenal").catch(() => {});
-    await page.waitForTimeout(6000);
+    const inputs = await page.evaluate(() =>
+      [...document.querySelectorAll("input")].map((i) => ({
+        type: i.type,
+        placeholder: i.placeholder,
+        name: i.name,
+        id: i.id,
+        cls: i.className,
+      })),
+    );
+    console.log("inputs after icon click:", JSON.stringify(inputs));
+    const target = page.locator("input:visible").first();
+    if (await target.count()) {
+      await target.fill("Arsenal").catch(() => {});
+      await page.keyboard.press("Enter").catch(() => {});
+    }
+    await page.waitForTimeout(7000);
   }
 }
 await page.screenshot({ path: "sporty-search-2.png" });
