@@ -1,6 +1,8 @@
 import { chromium } from "playwright";
 import fs from "node:fs";
 
+const code = process.argv[2] ?? "66BNB2F";
+
 const browser = await chromium.launch({ headless: false });
 const context = await browser.newContext({
   viewport: { width: 420, height: 900 },
@@ -17,57 +19,27 @@ page.on("request", (req) => {
   if (type !== "xhr" && type !== "fetch") return;
   const url = req.url();
   if (!/bet9ja/.test(url)) return;
-  if (/google|doubleclick|facebook|tiktok|analytics|hotjar|sentry|futurfly/i.test(url)) return;
+  if (/google|doubleclick|facebook|tiktok|analytics|hotjar|sentry|futurfly|akam/i.test(url)) return;
   captured.push({ method: req.method(), url, body: req.postData() ?? null });
 });
 
-await page.goto("https://sports.bet9ja.com/Mobile/", { waitUntil: "domcontentloaded", timeout: 90000 });
-await page.waitForTimeout(10000);
+await page.goto(`https://sports.bet9ja.com/Mobile/?bookABetCode=${code}`, {
+  waitUntil: "domcontentloaded",
+  timeout: 90000,
+});
+await page.waitForTimeout(12000);
+await page.screenshot({ path: "bet9ja-x1.png" });
 
-for (const label of [/accept/i, /agree/i, /allow/i, /ok/i]) {
-  const btn = page.getByRole("button", { name: label }).first();
-  if (await btn.count()) {
-    await btn.click().catch(() => {});
-    await page.waitForTimeout(1000);
-    break;
-  }
+const bookBet = page.getByText(/book a bet|book bet/i).first();
+console.log("book bet visible:", await bookBet.count());
+if (await bookBet.count()) {
+  await bookBet.click({ timeout: 10000 }).catch((e) => console.log("click failed:", e.message));
 }
-
-await page.screenshot({ path: "bet9ja-1.png" });
-
-const odds = page.locator('[class*="odd"], [class*="Odd"], [class*="selection"]');
-const count = await odds.count();
-console.log("odd candidates:", count);
-
-let clicked = false;
-for (let i = 0; i < Math.min(count, 60) && !clicked; i++) {
-  const el = odds.nth(i);
-  try {
-    if ((await el.isVisible()) && (await el.boundingBox())) {
-      await el.click({ timeout: 3000 });
-      clicked = true;
-    }
-  } catch {}
-}
-console.log("clicked odd:", clicked);
-await page.waitForTimeout(5000);
-await page.screenshot({ path: "bet9ja-2.png" });
-
-for (const label of [/book a bet/i, /book bet/i, /book/i, /share/i]) {
-  const btn = page.getByText(label).first();
-  if (await btn.count()) {
-    try {
-      await btn.click({ timeout: 5000 });
-      console.log("clicked:", String(label));
-      await page.waitForTimeout(6000);
-      break;
-    } catch {}
-  }
-}
-await page.screenshot({ path: "bet9ja-3.png" });
+await page.waitForTimeout(8000);
+await page.screenshot({ path: "bet9ja-x2.png" });
 
 fs.writeFileSync("bet9ja-export-capture.json", JSON.stringify(captured, null, 2));
 console.log("captured:", captured.length);
-console.log(captured.map((c) => `${c.method} ${c.url}`).slice(-25).join("\n"));
+console.log(captured.map((c) => `${c.method} ${c.url}`).slice(-30).join("\n"));
 
 await browser.close();

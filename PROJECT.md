@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Sportybet export works. Bet9ja export capture was attempted but the browser automation did not manage to add a selection to the betslip, so the place-bet request (where Bet9ja creates the code) was not captured.
-- Currently working on: Bet9ja export capture needs a fresh booking code and a better interaction script. Dev server is running on http://localhost:3000.
+- Last completed step: Captured Bet9ja's Book A Bet request: `POST https://apigw.bet9ja.com/sportsbook/placebet/BookABetV2?source=mobile` with a `BETSLIP` form field (URL-encoded JSON with `BETS`, `EVS` and `IMPERSONIZE`). No adapter change yet because our stored raw leg data is missing some selection metadata the request needs.
+- Currently working on: storing the full Bet9ja selection metadata at import, then rebuilding the Book A Bet payload. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
@@ -144,6 +144,13 @@ pnpm test
 - Import cache and rate limiting are in-memory until Upstash Redis is added.
 
 ## 14. Change Log
+
+### [18 December 2026] Bet9ja export capture
+- What changed: Pulled a public booking code from Bet9ja's tipster feed, loaded it in the betslip and captured the Book A Bet request.
+- Files touched: `scripts/capture-bet9ja-export.mjs`.
+- Verified: the request is `POST https://apigw.bet9ja.com/sportsbook/placebet/BookABetV2?source=mobile&v_cache_version=...` with `BETSLIP=<urlencoded JSON>&IS_PASSBET=0`. The JSON has `BETS` (stake, odds map, combinations) and `EVS` (per-selection event id, market, sid, league, kickoff, odds).
+- Not done yet: the export adapter. Our Bet9ja import raw only stores `selectionKey`, `marketId` and `oddsCustomTransKey`, so we must store the full selection entry first.
+- Approved by owner: yes
 
 ### [18 December 2026] Bet9ja export capture attempt
 - What changed: Added a Playwright capture script for the Bet9ja Book Bet flow. Static bundle analysis showed the booking code is produced inside the place-bet flow (`BookingCodeFromPlacebet`), not a separate endpoint.
