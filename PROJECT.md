@@ -121,6 +121,8 @@ pnpm lint
 pnpm test
 ```
 
+Deployed on Vercel: project `oddsense`, production URL `https://oddsense-olive.vercel.app`.
+
 ## 11. Decisions
 - 18 December 2026: Build in `C:\Users\DELL\Desktop\OddSense` (owner confirmed).
 - 18 December 2026: Name is Oddsense (owner confirmed).
