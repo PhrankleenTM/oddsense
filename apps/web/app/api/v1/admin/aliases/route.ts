@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { teamAliases, teams } from "@oddsense/db";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";

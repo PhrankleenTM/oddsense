@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { predictionLog, trackRecordDaily } from "@oddsense/db";
 import { count, desc, eq, sql } from "drizzle-orm";
 import { ShieldCheck } from "lucide-react";

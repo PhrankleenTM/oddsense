@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { fixtures, jobRuns, leagues, predictionLog, trackedLegs, trackedSlips } from "@oddsense/db";
 import { settleMarket } from "@oddsense/engine";
 import { eq, inArray } from "drizzle-orm";

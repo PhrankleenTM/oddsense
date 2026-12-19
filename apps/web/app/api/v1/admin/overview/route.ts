@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { analyses, bookmakerHealth, payments, slips, users } from "@oddsense/db";
 import { count, eq, gte, sql } from "drizzle-orm";
 import { ok, fail } from "@/lib/api";
