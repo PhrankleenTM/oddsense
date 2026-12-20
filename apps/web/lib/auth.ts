@@ -4,6 +4,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { randomUUID } from "node:crypto";
 import nodemailer from "nodemailer";
 import { getDb } from "./db";
+import { resetPasswordEmail, verificationEmail } from "./email-templates";
 import { env } from "./env";
 
 const smtp =
@@ -16,20 +17,20 @@ const smtp =
       })
     : null;
 
-async function sendEmail(to: string, subject: string, html: string): Promise<void> {
+async function sendEmail(to: string, subject: string, html: string, text: string): Promise<void> {
   if (smtp) {
-    await smtp.sendMail({ from: env.EMAIL_FROM ?? env.SMTP_USER, to, subject, html });
+    await smtp.sendMail({ from: env.EMAIL_FROM ?? env.SMTP_USER, to, subject, html, text });
     return;
   }
   if (env.RESEND_API_KEY) {
     await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: env.EMAIL_FROM ?? "Oddsense <onboarding@resend.dev>", to, subject, html }),
+      body: JSON.stringify({ from: env.EMAIL_FROM ?? "Oddsense <onboarding@resend.dev>", to, subject, html, text }),
     });
     return;
   }
-  console.log(`[dev] ${subject} for ${to}: ${html}`);
+  console.log(`[dev] ${subject} for ${to}: ${text}`);
 }
 
 export const auth = betterAuth({
@@ -46,7 +47,8 @@ export const auth = betterAuth({
     requireEmailVerification: process.env.REQUIRE_EMAIL_VERIFICATION !== "false",
     minPasswordLength: 8,
     sendResetPassword: async ({ user, url }) => {
-      await sendEmail(user.email, "Reset your Oddsense password", `<p>Choose a new password:</p><p><a href="${url}">Reset password</a></p>`);
+      const mail = resetPasswordEmail(env.NEXT_PUBLIC_APP_URL, url);
+      await sendEmail(user.email, mail.subject, mail.html, mail.text);
     },
   },
   socialProviders:
@@ -62,7 +64,8 @@ export const auth = betterAuth({
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
-      await sendEmail(user.email, "Verify your Oddsense email", `<p>Welcome to Oddsense. Confirm your email:</p><p><a href="${url}">Verify email</a></p>`);
+      const mail = verificationEmail(env.NEXT_PUBLIC_APP_URL, url);
+      await sendEmail(user.email, mail.subject, mail.html, mail.text);
     },
   },
   user: {
