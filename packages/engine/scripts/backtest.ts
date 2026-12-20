@@ -139,9 +139,9 @@ function main() {
   }
 
   console.log("");
-  console.log("Model    Brier %.4f  LogLoss %.4f  RPS %.4f", modelBrier / evaluated, modelLog / evaluated, modelRps / evaluated);
+  console.log(`Model    Brier ${(modelBrier / evaluated).toFixed(4)}  LogLoss ${(modelLog / evaluated).toFixed(4)}  RPS ${(modelRps / evaluated).toFixed(4)}`);
   if (marketEvaluated > 0) {
-    console.log("Market   Brier %.4f  LogLoss %.4f  RPS %.4f", marketBrier / marketEvaluated, marketLog / marketEvaluated, marketRps / marketEvaluated);
+    console.log(`Market   Brier ${(marketBrier / marketEvaluated).toFixed(4)}  LogLoss ${(marketLog / marketEvaluated).toFixed(4)}  RPS ${(marketRps / marketEvaluated).toFixed(4)}`);
   }
   console.log("");
   console.log("Calibration for home win probability (10 buckets):");
