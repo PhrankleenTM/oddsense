@@ -1,6 +1,7 @@
 import { plans, users } from "@oddsense/db";
 import { eq } from "drizzle-orm";
 import Link from "next/link";
+import { ChangePassword } from "@/components/change-password";
 import { ResponsibleTools } from "@/components/responsible-tools";
 import { getDb } from "@/lib/db";
 import { requireSession } from "@/lib/session";
@@ -51,6 +52,8 @@ export default async function SettingsPage() {
         </ul>
         <p className="mt-3 text-xs text-muted">Checkout lands in M8.</p>
       </section>
+
+      <ChangePassword />
 
       <ResponsibleTools
         dailyLimit={profile?.daily_analysis_limit ?? null}
