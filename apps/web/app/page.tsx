@@ -28,12 +28,12 @@ export default async function HomePage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[1120px] flex-col px-4 sm:px-6">
-      <header className="flex items-center justify-between py-5">
+      <header className="flex flex-wrap items-center justify-between gap-2 py-5">
         <a href="/" className="flex items-center gap-2" aria-label="Oddsense home">
           <LogoMark size={30} />
           <span className="font-display text-xl font-bold lowercase tracking-tight">oddsense</span>
         </a>
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-3">
           <a href="/track-record" className="hidden text-sm font-semibold text-muted hover:text-text sm:block">
             Track record
           </a>
@@ -42,7 +42,7 @@ export default async function HomePage() {
               Sign in
             </Link>
           )}
-          <Link href="/convert" className="hidden rounded-sm px-3 py-2 text-sm font-semibold text-muted transition-colors hover:text-text sm:block">
+          <Link href="/convert" className="rounded-sm px-2 py-2 text-sm font-semibold text-muted transition-colors hover:text-text sm:px-3">
             Convert
           </Link>
           <Link
