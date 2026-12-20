@@ -73,10 +73,11 @@ export function ResultsView({
   const [sharing, setSharing] = useState(false);
   const [trackedId, setTrackedId] = useState<string | null>(null);
   const [tracking, setTracking] = useState(false);
-  const [locked, setLocked] = useState<Set<string>>(new Set());
-  const [excluded, setExcluded] = useState<Set<string>>(new Set());
-  const [cut, setCut] = useState<CutResponse | null>(null);
-  const [cutting, setCutting] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(
+    () => new Set(legs.filter((l) => l.pFinal !== null && l.verdict !== "NA").map((l) => l.legId)),
+  );
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
   const [exported, setExported] = useState<{ code: string; url: string | null } | null>(null);
   const [exportBookmaker, setExportBookmaker] = useState<"sportybet" | "bet9ja" | "betking">("sportybet");
   const [copied, setCopied] = useState(false);
@@ -104,10 +105,7 @@ export function ResultsView({
   }
 
   const point = points[index] ?? points[points.length - 1];
-  const keptIds = useMemo(
-    () => new Set(cut ? cut.kept.map((k) => k.legId) : point?.legIds ?? []),
-    [cut, point],
-  );
+  const keptIds = selected;
   const originalJoint = summary.jointProbability ?? 0;
   const lift = point && originalJoint > 0 ? point.jointProbability / originalJoint : 0;
   const chance = point ? formatChance(point.jointProbability) : null;
@@ -131,74 +129,67 @@ export function ResultsView({
     setIndex(best);
   }
 
-  function toggleLock(id: string) {
-    setCut(null);
-    setLocked((prev) => {
+  const selectedLegs = legs.filter((l) => selected.has(l.legId));
+  const selectedOdds = selectedLegs.reduce((acc, l) => acc * l.odds, 1);
+
+  function toggleSelected(id: string) {
+    setSelected((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-    setExcluded((prev) => {
-      const next = new Set(prev);
-      next.delete(id);
-      return next;
-    });
-  }
-
-  function toggleExclude(id: string) {
-    setCut(null);
-    setExcluded((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-    setLocked((prev) => {
-      const next = new Set(prev);
-      next.delete(id);
-      return next;
-    });
-  }
-
-  async function runCut() {
-    if (!point) return;
-    setCutting(true);
     setExported(null);
-    const res = await fetch(`/api/v1/analyses/${analysisId}/cut`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        targetMin: point.totalOdds,
-        mode,
-        lockLegIds: [...locked],
-        excludeLegIds: [...excluded],
-      }),
-    });
-    const json = await res.json();
-    setCutting(false);
-    if (res.ok) setCut(json.data);
+    setCreateError(null);
   }
 
-  async function exportCut() {
-    if (!cut) return;
-    const res = await fetch(`/api/v1/cuts/${cut.id}/export`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ bookmaker: exportBookmaker }),
-    });
-    const json = await res.json();
-    if (res.ok) setExported(json.data);
-  }
+  async function createCode() {
+    if (selected.size === 0) return;
+    setCreating(true);
+    setExported(null);
+    setCreateError(null);
+    try {
+      const cutRes = await fetch(`/api/v1/analyses/${analysisId}/cut`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          targetMin: Math.max(1.01, Number(selectedOdds.toFixed(3))),
+          mode,
+          lockLegIds: [...selected],
+          excludeLegIds: legs.filter((l) => !selected.has(l.legId)).map((l) => l.legId),
+        }),
+      });
+      const cutJson = await cutRes.json();
+      if (!cutRes.ok) {
+        setCreateError(cutJson?.error?.message ?? "Could not cut this slip.");
+        return;
+      }
 
-  async function copyText() {
-    if (!cut) return;
-    const res = await fetch(`/api/v1/cuts/${cut.id}/text`);
-    const json = await res.json();
-    if (!res.ok) return;
-    await navigator.clipboard?.writeText(json.data.text).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+      if (exportBookmaker === "betking") {
+        const textRes = await fetch(`/api/v1/cuts/${cutJson.data.id}/text`);
+        const textJson = await textRes.json();
+        if (textRes.ok) {
+          await navigator.clipboard?.writeText(textJson.data.text).catch(() => {});
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        }
+        return;
+      }
+
+      const expRes = await fetch(`/api/v1/cuts/${cutJson.data.id}/export`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bookmaker: exportBookmaker }),
+      });
+      const expJson = await expRes.json();
+      if (!expRes.ok) {
+        setCreateError(expJson?.error?.message ?? "Could not create the code.");
+        return;
+      }
+      setExported(expJson.data);
+    } finally {
+      setCreating(false);
+    }
   }
 
   return (
@@ -307,63 +298,40 @@ export function ResultsView({
           </div>
         )}
 
-        <div className="mt-3 flex flex-wrap items-center gap-3">
+        <p className="mt-4 text-xs text-muted">
+          {selected.size} game{selected.size === 1 ? "" : "s"} selected, {selectedOdds.toFixed(2)} odds.
+        </p>
+
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          {(["sportybet", "bet9ja", "betking"] as const).map((b) => (
+            <button
+              key={b}
+              type="button"
+              aria-pressed={exportBookmaker === b}
+              onClick={() => {
+                setExportBookmaker(b);
+                setExported(null);
+              }}
+              className={cn(
+                "rounded-full border px-2.5 py-1 text-xs font-semibold capitalize",
+                exportBookmaker === b ? "border-primary bg-primary/10 text-text" : "border-line text-muted",
+              )}
+            >
+              {b}
+            </button>
+          ))}
           <button
             type="button"
-            onClick={() => void runCut()}
-            disabled={cutting || !point}
-            className="h-10 rounded-sm bg-primary px-4 text-sm font-semibold text-primary-fg disabled:opacity-60"
+            onClick={() => void createCode()}
+            disabled={creating || selected.size === 0}
+            className="h-9 rounded-sm bg-primary px-3 text-xs font-semibold text-primary-fg disabled:opacity-50"
           >
-            {cutting ? "Cutting" : "Run cut"}
+            {creating ? "Building" : copied ? "Copied" : exportBookmaker === "betking" ? "Copy slip text" : "Create code"}
           </button>
-          {cut && (
-            <p className="text-xs text-muted">
-              <span className="font-mono font-bold tabular text-text">{cut.kept.length} legs</span> at{" "}
-              <span className="font-mono font-bold tabular text-text">{cut.totalOdds.toFixed(2)}</span> odds,{" "}
-              <span className="font-mono font-bold tabular text-keep">{(cut.jointProbability * 100).toFixed(1)}%</span> chance,{" "}
-              <span className="font-mono font-bold tabular text-primary">{cut.lift.toFixed(1)}x</span> lift
-              {!cut.reachedTarget && cut.notes.includes("TARGET_ABOVE_SLIP") ? " (target above slip)" : ""}
-            </p>
-          )}
-          {cut && (
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              {(["sportybet", "bet9ja", "betking"] as const).map((b) => (
-                <button
-                  key={b}
-                  type="button"
-                  aria-pressed={exportBookmaker === b}
-                  onClick={() => {
-                    setExportBookmaker(b);
-                    setExported(null);
-                  }}
-                  className={cn(
-                    "rounded-full border px-2.5 py-1 text-xs font-semibold capitalize",
-                    exportBookmaker === b ? "border-primary bg-primary/10 text-text" : "border-line text-muted",
-                  )}
-                >
-                  {b}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => void exportCut()}
-                disabled={exportBookmaker === "betking"}
-                className="h-8 rounded-sm border border-line px-3 text-xs font-semibold text-muted hover:text-text disabled:opacity-50"
-              >
-                Get code
-              </button>
-              <button
-                type="button"
-                onClick={() => void copyText()}
-                className="h-8 rounded-sm border border-line px-3 text-xs font-semibold text-muted hover:text-text"
-              >
-                {copied ? "Copied" : "Copy slip text"}
-              </button>
-            </div>
-          )}
-          {cut && exportBookmaker === "betking" && (
+        </div>
+          {exportBookmaker === "betking" && (
             <p className="mt-1 text-[11px] text-muted">
-              BetKing code creation needs a funded account. Copy the text and rebuild the slip there.
+              BetKing code creation needs a funded account. We copy the slip text so you can rebuild it there.
             </p>
           )}
           {exported && (
@@ -377,7 +345,7 @@ export function ResultsView({
               )}
             </p>
           )}
-        </div>
+          {createError && <p role="alert" className="mt-2 text-xs text-cut">{createError}</p>}
       </section>
 
       <section className="rounded-lg border border-line bg-surface">
@@ -413,30 +381,15 @@ export function ResultsView({
                   </div>
                   <VerdictChip verdict={leg.verdict} />
                   {leg.verdict !== "NA" && (
-                    <div className="flex shrink-0 gap-1">
-                      <button
-                        type="button"
-                        onClick={() => toggleLock(leg.legId)}
-                        aria-pressed={locked.has(leg.legId)}
-                        className={cn(
-                          "rounded-sm border px-1.5 py-0.5 text-[10px] font-bold uppercase",
-                          locked.has(leg.legId) ? "border-primary bg-primary/10 text-primary" : "border-line text-muted",
-                        )}
-                      >
-                        Lock
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleExclude(leg.legId)}
-                        aria-pressed={excluded.has(leg.legId)}
-                        className={cn(
-                          "rounded-sm border px-1.5 py-0.5 text-[10px] font-bold uppercase",
-                          excluded.has(leg.legId) ? "border-cut bg-cut/10 text-cut" : "border-line text-muted",
-                        )}
-                      >
-                        Out
-                      </button>
-                    </div>
+                    <label className="flex shrink-0 items-center gap-1.5 text-[10px] font-bold uppercase text-muted">
+                      <input
+                        type="checkbox"
+                        checked={selected.has(leg.legId)}
+                        onChange={() => toggleSelected(leg.legId)}
+                        className="h-4 w-4 accent-[var(--primary)]"
+                      />
+                      In
+                    </label>
                   )}
                 </div>
                 {leg.reason && <p className="mt-2 text-xs leading-relaxed text-muted">{leg.reason}</p>}
