@@ -2,6 +2,7 @@ import * as schema from "@oddsense/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { randomUUID } from "node:crypto";
+import path from "node:path";
 import nodemailer from "nodemailer";
 import { getDb } from "./db";
 import { resetPasswordEmail, verificationEmail } from "./email-templates";
@@ -19,7 +20,20 @@ const smtp =
 
 async function sendEmail(to: string, subject: string, html: string, text: string): Promise<void> {
   if (smtp) {
-    await smtp.sendMail({ from: env.EMAIL_FROM ?? env.SMTP_USER, to, subject, html, text });
+    await smtp.sendMail({
+      from: env.EMAIL_FROM ?? env.SMTP_USER,
+      to,
+      subject,
+      html,
+      text,
+      attachments: [
+        {
+          filename: "oddsense-logo.png",
+          path: path.join(process.cwd(), "public", "android-chrome-192.png"),
+          cid: "oddsense-logo",
+        },
+      ],
+    });
     return;
   }
   if (env.RESEND_API_KEY) {
@@ -47,7 +61,8 @@ export const auth = betterAuth({
     requireEmailVerification: process.env.REQUIRE_EMAIL_VERIFICATION !== "false",
     minPasswordLength: 8,
     sendResetPassword: async ({ user, url }) => {
-      const mail = resetPasswordEmail(env.NEXT_PUBLIC_APP_URL, url);
+      const logoSrc = smtp ? "cid:oddsense-logo" : `${env.NEXT_PUBLIC_APP_URL}/android-chrome-192.png`;
+      const mail = resetPasswordEmail(env.NEXT_PUBLIC_APP_URL, url, logoSrc);
       await sendEmail(user.email, mail.subject, mail.html, mail.text);
     },
   },
@@ -64,7 +79,8 @@ export const auth = betterAuth({
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
-      const mail = verificationEmail(env.NEXT_PUBLIC_APP_URL, url);
+      const logoSrc = smtp ? "cid:oddsense-logo" : `${env.NEXT_PUBLIC_APP_URL}/android-chrome-192.png`;
+      const mail = verificationEmail(env.NEXT_PUBLIC_APP_URL, url, logoSrc);
       await sendEmail(user.email, mail.subject, mail.html, mail.text);
     },
   },

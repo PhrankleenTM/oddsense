@@ -9,8 +9,8 @@ const brand = {
   accent: "#D2FF4A",
 };
 
-function shell(appUrl: string, heading: string, intro: string, cta: string, url: string, note: string): string {
-  const logo = `${appUrl}/android-chrome-192.png`;
+function shell(logoSrc: string, heading: string, intro: string, cta: string, url: string, note: string): string {
+  const logo = logoSrc;
   return `<!doctype html>
 <html lang="en">
 <body style="margin:0;padding:0;background:#F4F6FB;">
@@ -51,11 +51,11 @@ function shell(appUrl: string, heading: string, intro: string, cta: string, url:
 </html>`;
 }
 
-export function verificationEmail(appUrl: string, url: string) {
+export function verificationEmail(appUrl: string, url: string, logoSrc = `${appUrl}/android-chrome-192.png`) {
   return {
     subject: "Verify your Oddsense email",
     html: shell(
-      appUrl,
+      logoSrc,
       "Verify your email",
       "Welcome to Oddsense. Confirm this address so your slips, cuts and tracker stay on your account.",
       "Verify email",
@@ -66,11 +66,11 @@ export function verificationEmail(appUrl: string, url: string) {
   };
 }
 
-export function resetPasswordEmail(appUrl: string, url: string) {
+export function resetPasswordEmail(appUrl: string, url: string, logoSrc = `${appUrl}/android-chrome-192.png`) {
   return {
     subject: "Reset your Oddsense password",
     html: shell(
-      appUrl,
+      logoSrc,
       "Reset your password",
       "We received a request to choose a new password for your Oddsense account.",
       "Choose a new password",
