@@ -1,6 +1,7 @@
 "use client";
 
 import { GoogleIcon } from "@/components/google-icon";
+import { PasswordInput } from "@/components/password-input";
 
 import { signIn, signUp } from "@/lib/auth-client";
 import Link from "next/link";
@@ -61,8 +62,9 @@ export function SignupForm() {
         className="mt-1 h-11 w-full rounded-sm border border-line bg-bg px-3 text-base" />
 
       <label htmlFor="password" className="mt-4 block text-sm font-semibold">Password</label>
-      <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete="new-password"
-        className="mt-1 h-11 w-full rounded-sm border border-line bg-bg px-3 text-base" />
+      <div className="mt-1">
+        <PasswordInput id="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete="new-password" />
+      </div>
       <p className="mt-1 text-xs text-muted">At least 8 characters.</p>
 
       <label className="mt-4 flex items-start gap-2 text-sm">

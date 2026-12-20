@@ -1,6 +1,7 @@
 "use client";
 
 import { GoogleIcon } from "@/components/google-icon";
+import { PasswordInput } from "@/components/password-input";
 
 import { signIn } from "@/lib/auth-client";import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -37,8 +38,9 @@ export function LoginForm() {
         className="mt-1 h-11 w-full rounded-sm border border-line bg-bg px-3 text-base" />
 
       <label htmlFor="password" className="mt-4 block text-sm font-semibold">Password</label>
-      <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password"
-        className="mt-1 h-11 w-full rounded-sm border border-line bg-bg px-3 text-base" />
+      <div className="mt-1">
+        <PasswordInput id="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+      </div>
 
       {error && <p role="alert" className="mt-3 text-sm text-cut">{error}</p>}
 

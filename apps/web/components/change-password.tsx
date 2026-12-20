@@ -1,6 +1,7 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
+import { PasswordInput } from "@/components/password-input";
 import { useState } from "react";
 
 export function ChangePassword() {
@@ -43,19 +44,22 @@ export function ChangePassword() {
       <form onSubmit={submit} className="mt-4 space-y-3">
         <div>
           <label htmlFor="current-password" className="block text-sm font-semibold">Current password</label>
-          <input id="current-password" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} required autoComplete="current-password"
-            className="mt-1 h-10 w-full rounded-sm border border-line bg-bg px-3 text-sm" />
+          <div className="mt-1">
+            <PasswordInput id="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required autoComplete="current-password" />
+          </div>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label htmlFor="new-password" className="block text-sm font-semibold">New password</label>
-            <input id="new-password" type="password" value={next} onChange={(e) => setNext(e.target.value)} required minLength={8} autoComplete="new-password"
-              className="mt-1 h-10 w-full rounded-sm border border-line bg-bg px-3 text-sm" />
+            <div className="mt-1">
+              <PasswordInput id="new-password" value={next} onChange={(e) => setNext(e.target.value)} required minLength={8} autoComplete="new-password" />
+            </div>
           </div>
           <div>
             <label htmlFor="confirm-password" className="block text-sm font-semibold">Confirm new password</label>
-            <input id="confirm-password" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required minLength={8} autoComplete="new-password"
-              className="mt-1 h-10 w-full rounded-sm border border-line bg-bg px-3 text-sm" />
+            <div className="mt-1">
+              <PasswordInput id="confirm-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required minLength={8} autoComplete="new-password" />
+            </div>
           </div>
         </div>
         {message && <p role="status" className={isError ? "text-xs text-cut" : "text-xs text-keep"}>{message}</p>}
