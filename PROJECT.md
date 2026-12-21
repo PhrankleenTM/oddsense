@@ -152,6 +152,12 @@ Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a
 
 ## 14. Change Log
 
+### [21 December 2026] Manual slip entry
+- What changed: Added `/app/manual` with a builder that searches ESPN fixtures, lets the user pick a market and enter odds, then creates a manual slip. Added `POST /api/v1/slips/manual`, which upserts each chosen fixture, stores legs with manual match confidence and creates the slip. A "Build slip" shortcut sits on the app home.
+- Files touched: `apps/web/app/api/v1/slips/manual/route.ts`, `apps/web/components/manual-builder.tsx`, `apps/web/app/app/manual/page.tsx`, `apps/web/app/app/page.tsx`.
+- Verified: created a manual slip from Crystal Palace vs Arsenal and the slip page returned 200. Typecheck and lint pass.
+- Approved by owner: yes
+
 ### [21 December 2026] Admin operations page
 - What changed: Added `/admin/operations` with league enable and analysis mode controls, feature flag toggles, model version activation and the audit log. Backed by `PATCH /api/v1/admin/operations` (discriminated union per type, admin only, every change audited). Added a reusable `ActionButton` client component.
 - Files touched: `apps/web/app/admin/operations/page.tsx`, `apps/web/app/api/v1/admin/operations/route.ts`, `apps/web/components/admin-actions.tsx`, `apps/web/app/admin/layout.tsx`.
