@@ -152,6 +152,12 @@ Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a
 
 ## 14. Change Log
 
+### [21 December 2026] Declarative market spec engine
+- What changed: Added `specs.ts` to the engine. A market is now a predicate over the final score, so new markets can be registered without new model code. Built-in parametric specs: odd/even goals, win margin, exact total goals, goal ranges, home and away clean sheets, team to score, both teams to score and exact scoreline. `deriveSpecProbability` sums the scoreline matrix over a spec, and `registerMarket` extends the set at runtime.
+- Files touched: `packages/engine/src/{specs,specs.test}.ts`, `packages/engine/src/index.ts`.
+- Verified: 7 new tests (partitions sum to 1, brute-force agreement for win margin, unknown specs return null, registered specs work). All 54 engine tests pass, lint clean.
+- Approved by owner: yes
+
 ### [21 December 2026] Every leg gets a probability
 - What changed: Legs whose market has no model now get the bookmaker's implied probability (1 / odds), a grade C, a verdict and a clearly labelled reason instead of verdict NA. Supported markets still use the full Dixon-Coles model. Finished games stay NA.
 - Files touched: `apps/web/lib/analysis.ts`.
