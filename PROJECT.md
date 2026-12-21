@@ -152,6 +152,13 @@ Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a
 
 ## 14. Change Log
 
+### [21 December 2026] Market inventory from real slips
+- What changed: Added `apps/web/scripts/market-inventory.ts`, which groups stored slip legs by raw market label and shows how many are modelled. First run over 575 legs: 85 modelled, 32 distinct labels.
+- Files touched: `apps/web/scripts/market-inventory.ts`.
+- Findings: the biggest unmodelled groups are combo markets (Double Chance & Over/Under, 1X2 & Over/Under, Double Chance + BTTS), enhanced markets (1UP, 2UP, Half-Time UP, Early Goals) and team totals. Plain Over/Under, 1X2 and Double Chance are already modelled.
+- Next: combos can be expressed as compound predicates in the spec engine; 1UP and Early Goals need goal-time simulation (step 4); team totals need the team name passed into the market map.
+- Approved by owner: yes
+
 ### [21 December 2026] Declarative market spec engine
 - What changed: Added `specs.ts` to the engine. A market is now a predicate over the final score, so new markets can be registered without new model code. Built-in parametric specs: odd/even goals, win margin, exact total goals, goal ranges, home and away clean sheets, team to score, both teams to score and exact scoreline. `deriveSpecProbability` sums the scoreline matrix over a spec, and `registerMarket` extends the set at runtime.
 - Files touched: `packages/engine/src/{specs,specs.test}.ts`, `packages/engine/src/index.ts`.
