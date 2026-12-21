@@ -48,6 +48,11 @@ describe("settleMarket", () => {
     expect(settleMarket("HT:OU:0.5:OVER", null, 2, 1, { home: 1, away: 0 })).toBe("WON");
   });
 
+  it("settles combo markets", () => {
+    expect(settleMarket("COMBO:1X2:HOME|OU:1.5:OVER", null, 2, 1)).toBe("WON");
+    expect(settleMarket("COMBO:1X2:HOME|OU:1.5:OVER", null, 1, 0)).toBe("LOST");
+  });
+
   it("returns null for unknown markets", () => {
     expect(settleMarket("CORNERS:9.5:OVER", null, 1, 1)).toBeNull();
   });

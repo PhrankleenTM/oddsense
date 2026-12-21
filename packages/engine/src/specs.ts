@@ -37,6 +37,13 @@ function number(value: string | undefined): number | null {
 export function specFor(key: string): ScorePredicate | null {
   if (key.startsWith("HT:")) return null;
 
+  if (key.startsWith("COMBO:")) {
+    const parts = key.slice("COMBO:".length).split("|");
+    const predicates = parts.map(specFor);
+    if (predicates.some((p) => !p)) return null;
+    return (h, a) => predicates.every((p) => p!(h, a));
+  }
+
   const exact = registry.get(key);
   if (exact) return exact.predicate;
 

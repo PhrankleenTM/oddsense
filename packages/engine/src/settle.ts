@@ -38,6 +38,17 @@ export function settleMarket(
     key = key.slice(3);
   }
 
+  if (key.startsWith("COMBO:")) {
+    const results = key
+      .slice("COMBO:".length)
+      .split("|")
+      .map((part) => settleMarket(part, null, home, away, halfTime));
+    if (results.some((r) => r === "LOST")) return "LOST";
+    if (results.every((r) => r === "WON")) return "WON";
+    if (results.every((r) => r === "VOID")) return "VOID";
+    return "PUSH";
+  }
+
   void pickKey;
   const parts = key.split(":");
   const type = parts[0];

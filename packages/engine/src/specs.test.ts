@@ -35,6 +35,14 @@ describe("market specs", () => {
     expect(deriveSpecProbability(m, "NOPE:1")).toBeNull();
   });
 
+  it("combines specs with COMBO", () => {
+    const combo = deriveSpecProbability(m, "COMBO:OE:ODD|GRANGE:2-3")!;
+    const odd = deriveSpecProbability(m, "OE:ODD")!;
+    const range = deriveSpecProbability(m, "GRANGE:2-3")!;
+    expect(combo).toBeGreaterThan(0);
+    expect(combo).toBeLessThanOrEqual(Math.min(odd, range) + 1e-12);
+  });
+
   it("accepts registered specs", () => {
     registerMarket({ key: "TEST:ALWAYS", label: "Always", predicate: () => true });
     expect(deriveSpecProbability(m, "TEST:ALWAYS")).toBeCloseTo(1, 10);

@@ -152,6 +152,12 @@ Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a
 
 ## 14. Change Log
 
+### [21 December 2026] Combo markets
+- What changed: The spec engine understands `COMBO:` keys by AND-ing two predicates. Bet9ja combo labels like "Double Chance & Over/Under 1.5" and "Double Chance + Goal/No Goal" now map to combo keys, with the line read from the pick, the market label or the specifier. Combo settlement was added (LOST if any part loses, WON if all win, otherwise PUSH). Analysis falls back to spec probabilities when the standard market derivation returns nothing.
+- Files touched: `packages/engine/src/{specs,settle}.ts` and their tests, `packages/bookmakers/src/bet9ja/market-map{,.test}.ts`, `apps/web/lib/analysis.ts`.
+- Verified: new tests for combo mapping, combo specs and combo settlement. 56 engine tests and 17 bookmaker tests pass, typecheck and lint clean.
+- Approved by owner: yes
+
 ### [21 December 2026] Market inventory from real slips
 - What changed: Added `apps/web/scripts/market-inventory.ts`, which groups stored slip legs by raw market label and shows how many are modelled. First run over 575 legs: 85 modelled, 32 distinct labels.
 - Files touched: `apps/web/scripts/market-inventory.ts`.

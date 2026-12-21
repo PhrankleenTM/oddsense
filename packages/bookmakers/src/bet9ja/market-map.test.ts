@@ -12,6 +12,14 @@ describe("mapBet9jaMarket", () => {
     expect(mapBet9jaMarket("Double Chance", "1X")).toEqual({ marketKey: "DC:1X", pickKey: "DC:1X" });
   });
 
+  it("maps combo markets", () => {
+    expect(mapBet9jaMarket("Double Chance & Over/Under 1.5", "1X & Over", "total=1.5")).toEqual({
+      marketKey: "COMBO:DC:1X|OU:1.5:OVER",
+      pickKey: "COMBO:DC:1X|OU:1.5:OVER",
+    });
+    expect(mapBet9jaMarket("Double Chance + Goal/No Goal", "X2 + GG").marketKey).toBe("COMBO:DC:X2|BTTS:YES");
+  });
+
   it("maps draw no bet", () => {
     expect(mapBet9jaMarket("Draw No Bet", "2")).toEqual({ marketKey: "DNB:AWAY", pickKey: "DNB:AWAY" });
   });
