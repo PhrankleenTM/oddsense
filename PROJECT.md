@@ -152,6 +152,12 @@ Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a
 
 ## 14. Change Log
 
+### [21 December 2026] Admin operations page
+- What changed: Added `/admin/operations` with league enable and analysis mode controls, feature flag toggles, model version activation and the audit log. Backed by `PATCH /api/v1/admin/operations` (discriminated union per type, admin only, every change audited). Added a reusable `ActionButton` client component.
+- Files touched: `apps/web/app/admin/operations/page.tsx`, `apps/web/app/api/v1/admin/operations/route.ts`, `apps/web/components/admin-actions.tsx`, `apps/web/app/admin/layout.tsx`.
+- Verified: typecheck and lint pass.
+- Approved by owner: yes
+
 ### [21 December 2026] BetKing enhanced 1X2 markets
 - What changed: BetKing "1X2 - Half-Time UP", "1X2 - 1UP" and "1X2 - 2UP" now map to `HTUP:1X2:*`, `1UP:*` and `2UP:*`, so the simulation analyses them instead of dropping them.
 - Files touched: `packages/bookmakers/src/betking/market-map{,.test}.ts`.
