@@ -210,7 +210,7 @@ export async function runAnalysis(analysisId: string) {
       }
 
       const key = leg.market_key!;
-      const simulated = /^(1UP|2UP|HTUP|EG):/.test(key) ? deriveSimulatedMarket(lh, la, key) : null;
+      const simulated = /^(1UP|2UP|HTUP|EG):/.test(key) ? deriveSimulatedMarket(lh, la, key, 20000, finalMatrix) : null;
       const market =
         simulated !== null
           ? { win: simulated, push: 0, loss: 1 - simulated }

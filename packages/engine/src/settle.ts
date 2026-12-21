@@ -55,6 +55,28 @@ export function settleMarket(
   const margin = home - away;
   const total = home + away;
 
+  if (type === "1UP") {
+    const sideMargin = parts[1] === "HOME" ? margin : -margin;
+    return sideMargin > 0 ? "WON" : "VOID";
+  }
+
+  if (type === "2UP") {
+    const sideMargin = parts[1] === "HOME" ? margin : -margin;
+    return sideMargin >= 2 ? "WON" : "VOID";
+  }
+
+  if (type === "HTUP") {
+    const side = parts[2];
+    if (halfTime) {
+      const htMargin = side === "HOME" ? halfTime.home - halfTime.away : halfTime.away - halfTime.home;
+      if (htMargin > 0) return "WON";
+    }
+    const fullMargin = side === "HOME" ? margin : -margin;
+    return fullMargin > 0 ? "WON" : "LOST";
+  }
+
+  if (type === "EG") return "VOID";
+
   if (type === "1X2") {
     const actual = margin > 0 ? "HOME" : margin === 0 ? "DRAW" : "AWAY";
     return parts[1] === actual ? "WON" : "LOST";

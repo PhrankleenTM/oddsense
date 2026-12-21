@@ -1,3 +1,5 @@
+import type { Matrix } from "./matrix";
+
 export type Side = "home" | "away";
 
 export interface SimEvent {
@@ -31,6 +33,26 @@ function goalTimes(lambda: number, rng: () => number): number[] {
   return Array.from({ length: poisson(lambda, rng) }, () => rng() * 90).sort((a, b) => a - b);
 }
 
+export function sampleScore(matrix: Matrix, rng: () => number): { home: number; away: number } {
+  let r = rng();
+  for (let h = 0; h < matrix.length; h++) {
+    for (let a = 0; a < matrix[h]!.length; a++) {
+      r -= matrix[h]![a]!;
+      if (r <= 0) return { home: h, away: a };
+    }
+  }
+  const last = matrix.length - 1;
+  return { home: last, away: matrix[last]!.length - 1 };
+}
+
+export function simulateEventsFromMatrix(matrix: Matrix, rng: () => number): SimEvent[] {
+  const { home, away } = sampleScore(matrix, rng);
+  const events: SimEvent[] = [];
+  for (let i = 0; i < home; i++) events.push({ minute: rng() * 90, side: "home" });
+  for (let i = 0; i < away; i++) events.push({ minute: rng() * 90, side: "away" });
+  return events.sort((a, b) => a.minute - b.minute);
+}
+
 export function simulateEvents(lambdaHome: number, lambdaAway: number, rng: () => number): SimEvent[] {
   const home = goalTimes(lambdaHome, rng).map((minute) => ({ minute, side: "home" as const }));
   const away = goalTimes(lambdaAway, rng).map((minute) => ({ minute, side: "away" as const }));
@@ -43,11 +65,13 @@ export function simulateProbability(
   lambdaAway: number,
   runs = 20000,
   seed = 42,
+  matrix?: Matrix,
 ): number {
   const rng = mulberry32(seed);
   let hits = 0;
   for (let i = 0; i < runs; i++) {
-    if (predicate(simulateEvents(lambdaHome, lambdaAway, rng))) hits++;
+    const events = matrix ? simulateEventsFromMatrix(matrix, rng) : simulateEvents(lambdaHome, lambdaAway, rng);
+    if (predicate(events)) hits++;
   }
   return hits / runs;
 }
@@ -95,18 +119,19 @@ export function deriveSimulatedMarket(
   lambdaAway: number,
   key: string,
   runs = 20000,
+  matrix?: Matrix,
 ): number | null {
   const parts = key.split(":");
   const side: Side | null = parts[1] === "HOME" ? "home" : parts[1] === "AWAY" ? "away" : null;
 
   if (parts[0] === "1UP") {
     if (!side) return null;
-    return simulateProbability((events) => everLed(events, side), lambdaHome, lambdaAway, runs);
+    return simulateProbability((events) => everLed(events, side), lambdaHome, lambdaAway, runs, 42, matrix);
   }
 
   if (parts[0] === "2UP") {
     if (!side) return null;
-    return simulateProbability((events) => ledBy(events, side, 2), lambdaHome, lambdaAway, runs);
+    return simulateProbability((events) => ledBy(events, side, 2), lambdaHome, lambdaAway, runs, 42, matrix);
   }
 
   if (parts[0] === "HTUP" && parts[1] === "1X2") {
@@ -114,7 +139,7 @@ export function deriveSimulatedMarket(
     return simulateProbability((events) => {
       const score = scoreAt(events, 45);
       return side === "home" ? score.home > score.away : score.away > score.home;
-    }, lambdaHome, lambdaAway, runs);
+    }, lambdaHome, lambdaAway, runs, 42, matrix);
   }
 
   if (parts[0] === "EG") {
@@ -125,7 +150,7 @@ export function deriveSimulatedMarket(
     return simulateProbability((events) => {
       const goals = goalsBy(events, minute);
       return over ? goals > line : goals <= line;
-    }, lambdaHome, lambdaAway, runs);
+    }, lambdaHome, lambdaAway, runs, 42, matrix);
   }
 
   return null;

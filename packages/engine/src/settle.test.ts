@@ -53,6 +53,16 @@ describe("settleMarket", () => {
     expect(settleMarket("COMBO:1X2:HOME|OU:1.5:OVER", null, 1, 0)).toBe("LOST");
   });
 
+  it("settles path-dependent markets only when provable", () => {
+    expect(settleMarket("1UP:HOME", null, 2, 1)).toBe("WON");
+    expect(settleMarket("1UP:HOME", null, 1, 2)).toBe("VOID");
+    expect(settleMarket("2UP:HOME", null, 3, 1)).toBe("WON");
+    expect(settleMarket("2UP:HOME", null, 2, 1)).toBe("VOID");
+    expect(settleMarket("HTUP:1X2:HOME", null, 1, 2, { home: 1, away: 0 })).toBe("WON");
+    expect(settleMarket("HTUP:1X2:HOME", null, 1, 2)).toBe("LOST");
+    expect(settleMarket("EG:10:1.5:OVER", null, 2, 1)).toBe("VOID");
+  });
+
   it("returns null for unknown markets", () => {
     expect(settleMarket("CORNERS:9.5:OVER", null, 1, 1)).toBeNull();
   });

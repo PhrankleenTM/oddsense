@@ -152,6 +152,13 @@ Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a
 
 ## 14. Change Log
 
+### [21 December 2026] Matrix-based simulation and safe settlement
+- What changed: The path simulation can now sample the final score from the Dixon-Coles scoreline matrix (so rho and the low-score correction are respected) before drawing goal times. Analysis passes the adjusted matrix in. Settlement for 1UP, 2UP, Half-Time UP and Early Goals now only returns what can be proven from the final score: a winner is WON for 1UP, a 2+ goal margin is WON for 2UP, half-time markets use the half-time score when present and fall back to the full-time 1X2, and Early Goals is VOID because goal times are unknown.
+- Files touched: `packages/engine/src/{simulate,settle}.ts` and their tests, `apps/web/lib/analysis.ts`.
+- Verified: 7 simulation tests and 11 settlement tests pass (64 engine tests total), typecheck and lint clean.
+- Not done yet: real goal timelines would let Early Goals and 1UP settle exactly instead of VOID.
+- Approved by owner: yes
+
 ### [21 December 2026] Goal-time simulation for enhanced markets
 - What changed: Added `simulate.ts` to the engine. It samples goals as a Poisson process over 90 minutes with a seeded RNG, then evaluates path-dependent events: 1UP (team ever led), 2UP (led by 2), Half-Time UP (led at half time) and Early Goals (goals by minute versus a line). Sportybet 1UP, 2UP, Half-Time UP and Early Goals labels now map to those keys, and analysis derives them by simulation (20,000 runs, deterministic seed).
 - Files touched: `packages/engine/src/{simulate,simulate.test,index}.ts`, `packages/bookmakers/src/sportybet/{market-map,market-map.test}.ts`, `apps/web/lib/analysis.ts`.

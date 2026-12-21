@@ -43,6 +43,12 @@ describe("goal time simulation", () => {
     expect(everLed(events, "away")).toBe(true);
   });
 
+  it("uses the score matrix when provided", () => {
+    const withMatrix = deriveSimulatedMarket(lh, la, "1UP:HOME", 8000, m)!;
+    expect(withMatrix).toBeGreaterThanOrEqual(derive1x2(m).home - 0.05);
+    expect(withMatrix).toBeLessThanOrEqual(1);
+  });
+
   it("returns null for unknown simulated markets", () => {
     expect(deriveSimulatedMarket(lh, la, "CORNERS:HOME")).toBeNull();
   });
