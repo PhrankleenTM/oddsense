@@ -10,8 +10,8 @@ Source documents: `PRD.md` and `BRANDING.md` from the Oddsense Build Pack (store
 ## 2. Current Status
 - Stage: Building
 - Last updated: 18 December 2026
-- Last completed step: Sportybet target resolver implemented (matches a leg against the Sportybet events feed and maps the market to Sportybet's own market and outcome ids). It could not be verified live because the feed had no upcoming events at test time, only started ones.
-- Currently working on: a date-aware Sportybet event catalog. Bet9ja remains the only verified conversion target. Dev server is running on http://localhost:3000.
+- Last completed step: Ratings synced for 3 more leagues (Conference League, Liga MX, J1 League), 19 leagues total. Admin operations page is live.
+- Currently working on: nothing, waiting for the next direction. Dev server is running on http://localhost:3000.
 
 ## 3. Next Steps
 1. M2 Bookmaker adapters and import (needs verified request shapes from the bookmaker sites).
