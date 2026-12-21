@@ -5,6 +5,7 @@ import {
   derive1x2,
   deriveHalfTimeMarket,
   deriveMarket,
+  deriveSimulatedMarket,
   deriveSpecProbability,
   h2hAdjust1x2,
   rescaleTo1x2,
@@ -208,13 +209,18 @@ export async function runAnalysis(analysisId: string) {
         // h2h is optional
       }
 
-      const market = leg.market_key!.startsWith("HT:")
-        ? deriveHalfTimeMarket(lh, la, rho, leg.market_key!)
-        : deriveMarket(finalMatrix, leg.market_key!) ??
-          (() => {
-            const p = deriveSpecProbability(finalMatrix, leg.market_key!);
-            return p === null ? null : { win: p, push: 0, loss: 1 - p };
-          })();
+      const key = leg.market_key!;
+      const simulated = /^(1UP|2UP|HTUP|EG):/.test(key) ? deriveSimulatedMarket(lh, la, key) : null;
+      const market =
+        simulated !== null
+          ? { win: simulated, push: 0, loss: 1 - simulated }
+          : key.startsWith("HT:")
+            ? deriveHalfTimeMarket(lh, la, rho, key)
+            : deriveMarket(finalMatrix, key) ??
+              (() => {
+                const p = deriveSpecProbability(finalMatrix, key);
+                return p === null ? null : { win: p, push: 0, loss: 1 - p };
+              })();
 
       if (market) {
         const pLeg = clampProbability(market.win + market.push);

@@ -21,8 +21,17 @@ describe("mapSportybetMarket", () => {
     });
   });
 
+  it("maps enhanced 1UP and early goal markets to simulated keys", () => {
+    expect(mapSportybetMarket("1X2 - 1UP", "Home")).toEqual({ marketKey: "1UP:HOME", pickKey: "1UP:HOME" });
+    expect(mapSportybetMarket("1X2 - 2UP", "Away")).toEqual({ marketKey: "2UP:AWAY", pickKey: "2UP:AWAY" });
+    expect(mapSportybetMarket("1X2 - Half-Time UP", "Home")).toEqual({ marketKey: "HTUP:1X2:HOME", pickKey: "HTUP:1X2:HOME" });
+    expect(mapSportybetMarket("Over/Under - Early Goals", "Over 1.5", "minsnr=10|total=1.5")).toEqual({
+      marketKey: "EG:10:1.5:OVER",
+      pickKey: "EG:10:1.5:OVER",
+    });
+  });
+
   it("rejects enhanced markets", () => {
-    expect(mapSportybetMarket("1X2 - 1UP", "Home").marketKey).toBeNull();
     expect(mapSportybetMarket("Double Chance & Over/Under 1.5", "Home/Away & Over 1.5", "total=1.5").marketKey).toBeNull();
   });
 

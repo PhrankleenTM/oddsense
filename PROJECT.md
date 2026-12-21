@@ -152,6 +152,13 @@ Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a
 
 ## 14. Change Log
 
+### [21 December 2026] Goal-time simulation for enhanced markets
+- What changed: Added `simulate.ts` to the engine. It samples goals as a Poisson process over 90 minutes with a seeded RNG, then evaluates path-dependent events: 1UP (team ever led), 2UP (led by 2), Half-Time UP (led at half time) and Early Goals (goals by minute versus a line). Sportybet 1UP, 2UP, Half-Time UP and Early Goals labels now map to those keys, and analysis derives them by simulation (20,000 runs, deterministic seed).
+- Files touched: `packages/engine/src/{simulate,simulate.test,index}.ts`, `packages/bookmakers/src/sportybet/{market-map,market-map.test}.ts`, `apps/web/lib/analysis.ts`.
+- Verified: 6 new simulation tests (determinism, 1UP above win chance, 2UP rarer than 1UP, ordered early-goal lines, path awareness). 62 engine tests and 19 bookmaker tests pass, typecheck and lint clean.
+- Not done yet: settlement for path-dependent markets, since it needs the in-play history, and lower-score correlation is not simulated (rho ignored).
+- Approved by owner: yes
+
 ### [21 December 2026] Team totals
 - What changed: Bet9ja team-total labels like "FC Uta Arad Over/Under" now map to `TT:HOME:{line}:{side}` or `TT:AWAY:...` using the home and away team names as context. The adapter passes the team names from the event. Plain match Over/Under still maps as before.
 - Files touched: `packages/bookmakers/src/bet9ja/{market-map,market-map.test,adapter}.ts`.

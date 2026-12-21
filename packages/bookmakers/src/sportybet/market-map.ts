@@ -33,7 +33,35 @@ export function mapSportybetMarket(
 ): { marketKey: string | null; pickKey: string | null } {
   const market = normaliseLabel(marketLabel);
 
-  if (market.includes("1up") || market.includes("2up") || market.includes("early goals")) {
+  if (market.includes("half-time up") || market.includes("half time up")) {
+    if (market.includes("1x2")) {
+      const p = normaliseLabel(pickLabel);
+      if (p.includes("home")) return { marketKey: "HTUP:1X2:HOME", pickKey: "HTUP:1X2:HOME" };
+      if (p.includes("away")) return { marketKey: "HTUP:1X2:AWAY", pickKey: "HTUP:1X2:AWAY" };
+    }
+    return { marketKey: null, pickKey: null };
+  }
+
+  if (market.includes("1up") || market.includes("2up")) {
+    if (market.includes("1x2")) {
+      const p = normaliseLabel(pickLabel);
+      const prefix = market.includes("2up") ? "2UP" : "1UP";
+      if (p.includes("home")) return { marketKey: `${prefix}:HOME`, pickKey: `${prefix}:HOME` };
+      if (p.includes("away")) return { marketKey: `${prefix}:AWAY`, pickKey: `${prefix}:AWAY` };
+    }
+    return { marketKey: null, pickKey: null };
+  }
+
+  if (market.includes("early goals")) {
+    const minute = Number(specifier?.match(/minsnr=(\d+)/)?.[1] ?? 10);
+    const lineText = specifier?.match(/total=(\d+(?:\.\d+)?)/) ?? pickLabel.match(/\d+(?:\.\d+)?/);
+    const line = Number(lineText?.[1] ?? lineText?.[0]);
+    const p = normaliseLabel(pickLabel);
+    const side = p.includes("over") ? "OVER" : p.includes("under") ? "UNDER" : null;
+    if (Number.isFinite(minute) && Number.isFinite(line) && side) {
+      const key = `EG:${minute}:${line}:${side}`;
+      return { marketKey: key, pickKey: key };
+    }
     return { marketKey: null, pickKey: null };
   }
 
