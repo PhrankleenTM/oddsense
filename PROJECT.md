@@ -152,6 +152,13 @@ Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a
 
 ## 14. Change Log
 
+### [21 December 2026] Streaming analysis progress
+- What changed: `POST /api/v1/slips/:id/analyze` now creates the analysis, returns 202 with the analysis id and stream URL, and runs the work in Next's `after()` so it continues after the response. The Analyse button subscribes to the SSE stream and shows a live progress bar with the current step, then navigates to the results on complete.
+- Files touched: `apps/web/app/api/v1/slips/[id]/analyze/route.ts`, `apps/web/components/analyse-button.tsx`.
+- Verified: a manual slip returned `{status: "queued", streamUrl: ...}`, and the stream delivered progress 10/30/50/75/100 plus `complete`. Typecheck and lint pass.
+- Not done yet: the durable job runner (Inngest) is still deferred; `after()` is what keeps it alive on Vercel.
+- Approved by owner: yes
+
 ### [21 December 2026] Merge slips
 - What changed: Added `POST /api/v1/slips/merge` (2 to 5 owned slips, union by fixture, market and pick, keeping the higher odds and counting conflicts) and `/app/merge`, a picker that merges the chosen slips into a new slip. Shortcut added on the app home.
 - Files touched: `apps/web/app/api/v1/slips/merge/route.ts`, `apps/web/components/merge-slips.tsx`, `apps/web/app/app/merge/page.tsx`, `apps/web/app/app/page.tsx`.

@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { analyses, guestSessions, plans, slips, subscriptions, usageLedger, users } from "@oddsense/db";
 import { and, count, desc, eq, gte, inArray } from "drizzle-orm";
+import { after } from "next/server";
 import { z } from "zod";
 import { runAnalysis } from "@/lib/analysis";
 import { fail, ok } from "@/lib/api";
@@ -96,15 +97,23 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     await db.update(guestSessions).set({ analyses_used: guest.analyses_used + 1 }).where(eq(guestSessions.id, guest.id));
   }
 
-  try {
-    await runAnalysis(analysis!.id);
-  } catch (error) {
-    await db
-      .update(analyses)
-      .set({ status: "failed", error_code: "ANALYSIS_FAILED", error_message: (error as Error).message })
-      .where(eq(analyses.id, analysis!.id));
-    return fail("ANALYSIS_FAILED", "The analysis failed. Your quota unit was used up and the team has been notified.", 500);
-  }
+  after(async () => {
+    try {
+      await runAnalysis(analysis!.id);
+    } catch (error) {
+      await getDb()
+        .update(analyses)
+        .set({ status: "failed", error_code: "ANALYSIS_FAILED", error_message: (error as Error).message })
+        .where(eq(analyses.id, analysis!.id));
+    }
+  });
 
-  return ok({ analysisId: analysis!.id, status: "complete" }, { status: 201 });
+  return ok(
+    {
+      analysisId: analysis!.id,
+      status: "queued",
+      streamUrl: `/api/v1/analyses/${analysis!.id}/stream`,
+    },
+    { status: 202 },
+  );
 }
