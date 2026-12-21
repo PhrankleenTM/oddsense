@@ -152,6 +152,12 @@ Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a
 
 ## 14. Change Log
 
+### [21 December 2026] Every leg gets a probability
+- What changed: Legs whose market has no model now get the bookmaker's implied probability (1 / odds), a grade C, a verdict and a clearly labelled reason instead of verdict NA. Supported markets still use the full Dixon-Coles model. Finished games stay NA.
+- Files touched: `apps/web/lib/analysis.ts`.
+- Verified: a 4-leg public slip analysed with `{KEEP:0, MAYBE:0, CUT:4, NA:0}` and a 2.26% joint chance. Typecheck and lint pass.
+- Approved by owner: yes
+
 ### [21 December 2026] Broader automatic matching
 - What changed: Auto-matching now runs on every upcoming leg, not only supported markets, so unsupported legs still get their fixture attached and are only marked unanalysable for the maths. Leagues and dates were raised to 10 and 5, date fetches run in parallel, and auto-matches at 0.9 confidence or higher write pending team aliases for admin review.
 - Files touched: `apps/web/app/api/v1/slips/import/route.ts`.

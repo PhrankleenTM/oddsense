@@ -52,16 +52,29 @@ export async function runAnalysis(analysisId: string) {
     const supported = Boolean(leg.market_key);
 
     if (!supported) {
+      const pMarketOnly = impliedFromOdds(odds);
+      const verdict = verdictFor(pMarketOnly, "C");
       await db
         .insert(legAnalyses)
         .values({
           analysis_id: analysisId,
           slip_leg_id: leg.id,
-          verdict: "NA",
-          reason: "This market is not supported yet, so it is left out of the maths.",
+          p_market: pMarketOnly.toFixed(5),
+          p_blend: pMarketOnly.toFixed(5),
+          p_win: pMarketOnly.toFixed(5),
+          p_push: "0",
+          p_loss: (1 - pMarketOnly).toFixed(5),
+          p_final: pMarketOnly.toFixed(5),
+          fair_odds: (1 / pMarketOnly).toFixed(3),
+          value_edge: valueEdge(pMarketOnly, odds).toFixed(4),
+          grade: "C",
+          verdict,
+          reason: "This market is not in the model yet, so this is only the bookmaker's implied price, margin included.",
           risk_flags: ["THIN_DATA"],
+          evidence: { source: "bookmaker_odds", odds },
         })
         .onConflictDoNothing();
+      perLeg.push({ pFinal: pMarketOnly, odds });
       continue;
     }
 
