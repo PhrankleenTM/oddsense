@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { bookmakerHealth, slipLegs, slips, teamAliases, teams } from "@oddsense/db";
 import { AdapterError, getAdapter } from "@oddsense/bookmakers";
-import { EspnProvider, espnSlugForLeague, matchFixture, type ProviderFixture } from "@oddsense/football-data";
+import { EspnProvider, baseName, espnSlugForLeague, matchFixture, type ProviderFixture } from "@oddsense/football-data";
 import { BOOKMAKERS } from "@oddsense/shared";
 import { eq, sql } from "drizzle-orm";
 import { createHash } from "node:crypto";
@@ -139,27 +139,29 @@ export async function POST(request: Request) {
       .where(eq(teamAliases.status, "approved"));
     const aliases = new Map(aliasRows.map((row) => [row.alias, row.name]));
 
-    const upcoming = insertedLegs.filter((l) => l.market_key && l.kickoff_at && l.status === "UPCOMING");
-    const dates = [...new Set(upcoming.map((l) => l.kickoff_at!.toISOString().slice(0, 10)))].slice(0, 3);
+    const upcoming = insertedLegs.filter((l) => l.kickoff_at && l.status === "UPCOMING");
+    const dates = [...new Set(upcoming.map((l) => l.kickoff_at!.toISOString().slice(0, 10)))].slice(0, 5);
     const slugs = [
       ...new Set(
         upcoming
           .map((l) => espnSlugForLeague(l.league_raw))
           .filter((s): s is string => Boolean(s)),
       ),
-    ].slice(0, 6);
+    ].slice(0, 10);
 
     const matchingProvider =
       provider instanceof EspnProvider && slugs.length > 0 ? new EspnProvider({ leagueSlugs: slugs }) : provider;
 
     const byDate = new Map<string, ProviderFixture[]>();
-    for (const date of dates) {
-      try {
-        byDate.set(date, await matchingProvider.fixturesByDate(date));
-      } catch {
-        byDate.set(date, []);
-      }
-    }
+    await Promise.all(
+      dates.map(async (date) => {
+        try {
+          byDate.set(date, await matchingProvider.fixturesByDate(date));
+        } catch {
+          byDate.set(date, []);
+        }
+      }),
+    );
 
     for (const leg of upcoming) {
       const candidates = byDate.get(leg.kickoff_at!.toISOString().slice(0, 10)) ?? [];
@@ -194,10 +196,24 @@ export async function POST(request: Request) {
           match_confidence: match.confidence.toFixed(3),
           match_method: match.method,
           match_swapped: match.swapped,
-          analysable: true,
-          unanalysable_reason: null,
+          analysable: Boolean(leg.market_key),
+          unanalysable_reason: leg.market_key ? null : "UNSUPPORTED_MARKET",
         })
         .where(eq(slipLegs.id, leg.id));
+
+      if (match.confidence >= 0.9) {
+        const [homeTeamRow] = await db.select().from(teams).where(eq(teams.provider_id, candidate.homeTeam.id)).limit(1);
+        const [awayTeamRow] = await db.select().from(teams).where(eq(teams.provider_id, candidate.awayTeam.id)).limit(1);
+        if (homeTeamRow && awayTeamRow) {
+          await db
+            .insert(teamAliases)
+            .values([
+              { team_id: homeTeamRow.id, alias: leg.home_raw, normalised_alias: baseName(leg.home_raw), source: `bookmaker:${bookmaker}` },
+              { team_id: awayTeamRow.id, alias: leg.away_raw, normalised_alias: baseName(leg.away_raw), source: `bookmaker:${bookmaker}` },
+            ])
+            .onConflictDoNothing();
+        }
+      }
     }
   } catch (error) {
     console.warn("auto-match failed", error);

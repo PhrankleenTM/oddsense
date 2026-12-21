@@ -152,6 +152,13 @@ Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a
 
 ## 14. Change Log
 
+### [21 December 2026] Broader automatic matching
+- What changed: Auto-matching now runs on every upcoming leg, not only supported markets, so unsupported legs still get their fixture attached and are only marked unanalysable for the maths. Leagues and dates were raised to 10 and 5, date fetches run in parallel, and auto-matches at 0.9 confidence or higher write pending team aliases for admin review.
+- Files touched: `apps/web/app/api/v1/slips/import/route.ts`.
+- Verified: a public Bet9ja slip auto-matched 3 of 4 legs exactly (previously only supported-market legs were considered). Typecheck and lint pass.
+- Not done yet: leagues still come from a label map, so unknown leagues stay unmatched.
+- Approved by owner: yes
+
 ### [20 December 2026] Brand pack, legal pages, responsible use, copy lint
 - What changed: Integrated the Oddsense brand pack into `apps/web/public` (favicons, PWA and maskable icons, Apple touch icon, manifest, browserconfig, OG and Twitter cards, logo SVGs) and wired the metadata (icons, manifest, OG, Twitter, theme colour). Added `/legal/terms`, `/legal/privacy`, `/legal/responsible-use` with a shared legal layout, plus footer links. Added `PATCH /api/v1/me` (name, daily analysis limit) and `POST /api/v1/me/cooloff` (24, 72 or 168 hours, cannot be shortened), with a Responsible use panel on the settings page. Added the banned-phrase copy linter and a CI step.
 - Files touched: `apps/web/public/*`, `apps/web/app/layout.tsx`, `apps/web/app/legal/*`, `apps/web/app/page.tsx`, `apps/web/app/app/settings/page.tsx`, `apps/web/app/api/v1/me/{route,cooloff/route}.ts`, `apps/web/components/responsible-tools.tsx`, `scripts/copy-lint.mjs`, `package.json`, `.github/workflows/ci.yml`.
