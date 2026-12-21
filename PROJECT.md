@@ -152,6 +152,12 @@ Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a
 
 ## 14. Change Log
 
+### [21 December 2026] Merge slips
+- What changed: Added `POST /api/v1/slips/merge` (2 to 5 owned slips, union by fixture, market and pick, keeping the higher odds and counting conflicts) and `/app/merge`, a picker that merges the chosen slips into a new slip. Shortcut added on the app home.
+- Files touched: `apps/web/app/api/v1/slips/merge/route.ts`, `apps/web/components/merge-slips.tsx`, `apps/web/app/app/merge/page.tsx`, `apps/web/app/app/page.tsx`.
+- Verified: merged two slips into a 5-leg slip (79.62 odds) and the slip page returned 200. Typecheck and lint pass.
+- Approved by owner: yes
+
 ### [21 December 2026] Manual slip entry
 - What changed: Added `/app/manual` with a builder that searches ESPN fixtures, lets the user pick a market and enter odds, then creates a manual slip. Added `POST /api/v1/slips/manual`, which upserts each chosen fixture, stores legs with manual match confidence and creates the slip. A "Build slip" shortcut sits on the app home.
 - Files touched: `apps/web/app/api/v1/slips/manual/route.ts`, `apps/web/components/manual-builder.tsx`, `apps/web/app/app/manual/page.tsx`, `apps/web/app/app/page.tsx`.
