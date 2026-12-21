@@ -7,6 +7,23 @@ export function mapBetkingMarket(
   const market = normaliseLabel(marketName);
   const pick = normaliseLabel(selectionName);
 
+  if (market.includes("half-time up") || market.includes("half time up")) {
+    if (market.includes("1x2")) {
+      if (pick === "1" || pick === "home") return { marketKey: "HTUP:1X2:HOME", pickKey: "HTUP:1X2:HOME" };
+      if (pick === "2" || pick === "away") return { marketKey: "HTUP:1X2:AWAY", pickKey: "HTUP:1X2:AWAY" };
+    }
+    return { marketKey: null, pickKey: null };
+  }
+
+  if (market.includes("1up") || market.includes("2up")) {
+    if (market.includes("1x2")) {
+      const prefix = market.includes("2up") ? "2UP" : "1UP";
+      if (pick === "1" || pick === "home") return { marketKey: `${prefix}:HOME`, pickKey: `${prefix}:HOME` };
+      if (pick === "2" || pick === "away") return { marketKey: `${prefix}:AWAY`, pickKey: `${prefix}:AWAY` };
+    }
+    return { marketKey: null, pickKey: null };
+  }
+
   if (market.includes("half") || market.includes("&") || /(^|\s)(1up|2up|up)(\s|$)/.test(market)) {
     return { marketKey: null, pickKey: null };
   }

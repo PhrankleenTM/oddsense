@@ -152,6 +152,12 @@ Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a
 
 ## 14. Change Log
 
+### [21 December 2026] BetKing enhanced 1X2 markets
+- What changed: BetKing "1X2 - Half-Time UP", "1X2 - 1UP" and "1X2 - 2UP" now map to `HTUP:1X2:*`, `1UP:*` and `2UP:*`, so the simulation analyses them instead of dropping them.
+- Files touched: `packages/bookmakers/src/betking/market-map{,.test}.ts`.
+- Verified: new tests for the three enhanced markets. 20 bookmaker tests pass, typecheck and lint clean.
+- Approved by owner: yes
+
 ### [21 December 2026] Security headers and PWA shell
 - What changed: Added security headers (CSP, nosniff, frame deny, referrer policy, permissions policy, HSTS in production) in `next.config.ts`. Added a service worker with an offline shell and a production-only registration component.
 - Files touched: `apps/web/next.config.ts`, `apps/web/public/sw.js`, `apps/web/components/service-worker.tsx`, `apps/web/app/layout.tsx`.
