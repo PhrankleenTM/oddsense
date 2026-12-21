@@ -14,6 +14,11 @@ function str(v: unknown): string | undefined {
   return typeof v === "string" && v.length > 0 ? v : undefined;
 }
 
+function num(v: unknown): number | undefined {
+  const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
+  return Number.isFinite(n) ? n : undefined;
+}
+
 function scoreOf(v: unknown): number | undefined {
   if (typeof v === "number") return v;
   if (typeof v === "string" && v.trim() !== "") return Number(v);
@@ -211,6 +216,28 @@ export class EspnProvider implements FootballProvider {
   }
 
   async headToHead(): Promise<ProviderFixture[]> {    throw new ProviderError("UNAVAILABLE", "ESPN does not expose head to head yet.");
+  }
+
+  async matchGoals(leagueSlug: string, eventId: string): Promise<{ minute: number; side: "home" | "away" }[]> {
+    const json = await this.get(`/apis/site/v2/sports/soccer/${leagueSlug}/summary?event=${eventId}`);
+    const competition = arr(asDict(json.header)?.competitions)[0];
+    const sides = new Map<string, "home" | "away">();
+    for (const competitor of arr(competition?.competitors)) {
+      const id = str(asDict(competitor.team)?.id);
+      const side = competitor.homeAway === "home" ? "home" : competitor.homeAway === "away" ? "away" : undefined;
+      if (id && side) sides.set(id, side);
+    }
+
+    return arr(json.keyEvents)
+      .filter((event) => event.scoringPlay === true && event.shootout !== true)
+      .map((event) => {
+        const teamId = str(asDict(event.team)?.id) ?? "";
+        const side = sides.get(teamId);
+        const minute = (num(asDict(event.clock)?.value) ?? 0) / 60;
+        return side ? { minute, side } : null;
+      })
+      .filter((event): event is { minute: number; side: "home" | "away" } => Boolean(event))
+      .sort((a, b) => a.minute - b.minute);
   }
 
   async injuries(): Promise<unknown[]> {

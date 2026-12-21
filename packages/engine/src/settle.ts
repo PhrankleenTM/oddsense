@@ -1,5 +1,7 @@
 export type Settlement = "WON" | "LOST" | "PUSH" | "VOID";
 
+import { everLed, ledBy, scoreAt } from "./simulate";
+
 type Half = "WON" | "PUSH" | "LOST";
 
 function handicapHalf(margin: number, line: number): Half {
@@ -26,6 +28,7 @@ export function settleMarket(
   homeGoals: number,
   awayGoals: number,
   halfTime?: { home: number; away: number },
+  timeline?: { minute: number; side: "home" | "away" }[],
 ): Settlement | null {
   let home = homeGoals;
   let away = awayGoals;
@@ -56,18 +59,24 @@ export function settleMarket(
   const total = home + away;
 
   if (type === "1UP") {
+    if (timeline) return everLed(timeline, parts[1] === "HOME" ? "home" : "away") ? "WON" : "LOST";
     const sideMargin = parts[1] === "HOME" ? margin : -margin;
     return sideMargin > 0 ? "WON" : "VOID";
   }
 
   if (type === "2UP") {
+    if (timeline) return ledBy(timeline, parts[1] === "HOME" ? "home" : "away", 2) ? "WON" : "LOST";
     const sideMargin = parts[1] === "HOME" ? margin : -margin;
     return sideMargin >= 2 ? "WON" : "VOID";
   }
 
   if (type === "HTUP") {
     const side = parts[2];
-    if (halfTime) {
+    if (timeline) {
+      const score = scoreAt(timeline, 45);
+      const htMargin = side === "HOME" ? score.home - score.away : score.away - score.home;
+      if (htMargin > 0) return "WON";
+    } else if (halfTime) {
       const htMargin = side === "HOME" ? halfTime.home - halfTime.away : halfTime.away - halfTime.home;
       if (htMargin > 0) return "WON";
     }
@@ -75,7 +84,16 @@ export function settleMarket(
     return fullMargin > 0 ? "WON" : "LOST";
   }
 
-  if (type === "EG") return "VOID";
+  if (type === "EG") {
+    if (timeline) {
+      const minute = Number(parts[1]);
+      const line = Number(parts[2]);
+      const goals = timeline.filter((event) => event.minute <= minute).length;
+      const over = parts[3] === "OVER";
+      return (over ? goals > line : goals <= line) ? "WON" : "LOST";
+    }
+    return "VOID";
+  }
 
   if (type === "1X2") {
     const actual = margin > 0 ? "HOME" : margin === 0 ? "DRAW" : "AWAY";

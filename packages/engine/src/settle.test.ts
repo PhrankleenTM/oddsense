@@ -63,6 +63,18 @@ describe("settleMarket", () => {
     expect(settleMarket("EG:10:1.5:OVER", null, 2, 1)).toBe("VOID");
   });
 
+  it("settles from a goal timeline when provided", () => {
+    const timeline = [
+      { minute: 10, side: "home" as const },
+      { minute: 30, side: "away" as const },
+      { minute: 80, side: "away" as const },
+    ];
+    expect(settleMarket("1UP:HOME", null, 1, 2, undefined, timeline)).toBe("WON");
+    expect(settleMarket("2UP:HOME", null, 1, 2, undefined, timeline)).toBe("LOST");
+    expect(settleMarket("EG:10:0.5:OVER", null, 1, 2, undefined, timeline)).toBe("WON");
+    expect(settleMarket("EG:10:1.5:OVER", null, 1, 2, undefined, timeline)).toBe("LOST");
+  });
+
   it("returns null for unknown markets", () => {
     expect(settleMarket("CORNERS:9.5:OVER", null, 1, 1)).toBeNull();
   });

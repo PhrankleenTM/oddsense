@@ -67,8 +67,12 @@ export async function POST(request: Request) {
         const pf = await provider.fixture(`${group.league.provider_id}:${group.fixture.provider_id}`);
         if (!pf || pf.status !== "FT" || pf.homeGoals === undefined || pf.awayGoals === undefined) continue;
 
+        const timeline = provider.matchGoals
+          ? await provider.matchGoals(group.league.provider_id, group.fixture.provider_id).catch(() => [])
+          : [];
+
         for (const leg of group.legs) {
-          const outcome = settleMarket(leg.market_key ?? "", leg.pick_key, pf.homeGoals, pf.awayGoals);
+          const outcome = settleMarket(leg.market_key ?? "", leg.pick_key, pf.homeGoals, pf.awayGoals, undefined, timeline);
           if (!outcome) continue;
           await db.update(trackedLegs).set({ outcome, settled_at: new Date() }).where(eq(trackedLegs.id, leg.id));
           settled++;
@@ -76,7 +80,7 @@ export async function POST(request: Request) {
         }
 
         for (const pred of group.predictions) {
-          const outcome = settleMarket(pred.market_key, pred.pick_key, pf.homeGoals, pf.awayGoals);
+          const outcome = settleMarket(pred.market_key, pred.pick_key, pf.homeGoals, pf.awayGoals, undefined, timeline);
           if (!outcome) continue;
           await db.update(predictionLog).set({ outcome, settled_at: new Date() }).where(eq(predictionLog.id, pred.id));
           predictionsSettled++;
