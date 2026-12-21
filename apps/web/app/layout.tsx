@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
+import { ServiceWorker } from "@/components/service-worker";
 import { display, sans, mono } from "./fonts";
 import "./globals.css";
 
@@ -53,6 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={isLight ? "" : "dark"} suppressHydrationWarning>
       <body className={`${display.variable} ${sans.variable} ${mono.variable} font-sans`}>
+        <ServiceWorker />
         {children}
       </body>
     </html>

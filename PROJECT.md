@@ -152,6 +152,12 @@ Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a
 
 ## 14. Change Log
 
+### [21 December 2026] Security headers and PWA shell
+- What changed: Added security headers (CSP, nosniff, frame deny, referrer policy, permissions policy, HSTS in production) in `next.config.ts`. Added a service worker with an offline shell and a production-only registration component.
+- Files touched: `apps/web/next.config.ts`, `apps/web/public/sw.js`, `apps/web/components/service-worker.tsx`, `apps/web/app/layout.tsx`.
+- Verified: typecheck and lint pass.
+- Approved by owner: yes
+
 ### [21 December 2026] Matrix-based simulation and safe settlement
 - What changed: The path simulation can now sample the final score from the Dixon-Coles scoreline matrix (so rho and the low-score correction are respected) before drawing goal times. Analysis passes the adjusted matrix in. Settlement for 1UP, 2UP, Half-Time UP and Early Goals now only returns what can be proven from the final score: a winner is WON for 1UP, a 2+ goal margin is WON for 2UP, half-time markets use the half-time score when present and fall back to the full-time 1X2, and Early Goals is VOID because goal times are unknown.
 - Files touched: `packages/engine/src/{simulate,settle}.ts` and their tests, `apps/web/lib/analysis.ts`.
