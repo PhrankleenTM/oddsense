@@ -1,6 +1,6 @@
 import { plans, subscriptions, usageLedger, users } from "@oddsense/db";
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { ChartLine, History, Scissors, Settings } from "lucide-react";
+import { ChartLine, History, Percent, Scissors, Settings } from "lucide-react";
 import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { requireSession } from "@/lib/session";
@@ -8,6 +8,7 @@ import { requireSession } from "@/lib/session";
 const shortcuts = [
   { href: "/app/history", label: "History", icon: History },
   { href: "/app/tracker", label: "Tracker", icon: ChartLine },
+  { href: "/app/stats", label: "Stats", icon: Percent },
   { href: "/app/settings", label: "Settings", icon: Settings },
 ];
 
