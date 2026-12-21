@@ -88,7 +88,7 @@ export const bet9jaAdapter: BookmakerAdapter = {
 
       const marketName = str(s.M_NAME) ?? "";
       const selectionName = str(s.SGN) ?? "";
-      const mapped = mapBet9jaMarket(marketName, selectionName);
+      const mapped = mapBet9jaMarket(marketName, selectionName, undefined, { homeTeam: teams.home, awayTeam: teams.away });
       const startsAt = kickoff ? new Date(kickoff).getTime() : NaN;
 
       legs.push({

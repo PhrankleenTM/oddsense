@@ -1,28 +1,44 @@
 import { canonicalMarkets, normaliseLabel, overUnder } from "../markets";
 
 type Mapped = { marketKey: string | null; pickKey: string | null };
+type TeamContext = { homeTeam?: string; awayTeam?: string };
 
-export function mapBet9jaMarket(marketName: string, selectionName: string, specifier?: string): Mapped {
-  const combo = mapCombo(marketName, selectionName, specifier);
+export function mapBet9jaMarket(
+  marketName: string,
+  selectionName: string,
+  specifier?: string,
+  context?: TeamContext,
+): Mapped {
+  const combo = mapCombo(marketName, selectionName, specifier, context);
   if (combo) return combo;
-  return mapSingle(marketName, selectionName, specifier);
+  return mapSingle(marketName, selectionName, specifier, context);
 }
 
-function mapCombo(marketName: string, selectionName: string, specifier?: string): Mapped | null {
+function mapCombo(marketName: string, selectionName: string, specifier?: string, context?: TeamContext): Mapped | null {
   if (!/[&+]/.test(marketName)) return null;
   const markets = marketName.split(/\s*[&+]\s*/);
   const picks = selectionName.split(/\s*[&+]\s*/);
   if (markets.length !== 2 || picks.length !== 2) return null;
 
-  const first = mapSingle(markets[0] ?? "", picks[0] ?? "", specifier);
-  const second = mapSingle(markets[1] ?? "", picks[1] ?? "", specifier);
+  const first = mapSingle(markets[0] ?? "", picks[0] ?? "", specifier, context);
+  const second = mapSingle(markets[1] ?? "", picks[1] ?? "", specifier, context);
   if (!first.marketKey || !second.marketKey) return null;
 
   const key = `COMBO:${first.marketKey}|${second.marketKey}`;
   return { marketKey: key, pickKey: key };
 }
 
-function mapSingle(marketName: string, selectionName: string, specifier?: string): Mapped {
+function teamSide(prefix: string, context?: TeamContext): "HOME" | "AWAY" | null {
+  if (!prefix || !context) return null;
+  const home = normaliseLabel(context.homeTeam ?? "");
+  const away = normaliseLabel(context.awayTeam ?? "");
+  const hit = (team: string) => team.length > 0 && (team.includes(prefix) || prefix.includes(team));
+  if (home && hit(home)) return "HOME";
+  if (away && hit(away)) return "AWAY";
+  return null;
+}
+
+function mapSingle(marketName: string, selectionName: string, specifier?: string, context?: TeamContext): Mapped {
   const market = normaliseLabel(marketName);
   const pick = normaliseLabel(selectionName);
 
@@ -53,11 +69,23 @@ function mapSingle(marketName: string, selectionName: string, specifier?: string
   }
 
   if (market.includes("over/under") || market.includes("total goals")) {
+    const prefix = market.replace(/\s*over\/under.*$/, "").trim();
+    const side = teamSide(prefix, context);
+    if (side) {
+      const lineText = pick.match(/\d+(?:\.\d+)?/) ?? specifier?.match(/\d+(?:\.\d+)?/);
+      const line = Number(lineText?.[0]);
+      const ou: "OVER" | "UNDER" | null = pick.includes("over") ? "OVER" : pick.includes("under") ? "UNDER" : null;
+      if (Number.isFinite(line) && ou) {
+        const key = `TT:${side}:${line}:${ou}`;
+        return { marketKey: key, pickKey: key };
+      }
+    }
+
     const lineText = pick.match(/\d+(?:\.\d+)?/) ?? market.match(/\d+(?:\.\d+)?/) ?? specifier?.match(/\d+(?:\.\d+)?/);
     const line = Number(lineText?.[0]);
-    const side: "OVER" | "UNDER" | null = pick.includes("over") ? "OVER" : pick.includes("under") ? "UNDER" : null;
-    if (Number.isFinite(line) && side) {
-      const key = overUnder(line, side);
+    const side2: "OVER" | "UNDER" | null = pick.includes("over") ? "OVER" : pick.includes("under") ? "UNDER" : null;
+    if (Number.isFinite(line) && side2) {
+      const key = overUnder(line, side2);
       return { marketKey: key, pickKey: key };
     }
   }

@@ -152,6 +152,12 @@ Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a
 
 ## 14. Change Log
 
+### [21 December 2026] Team totals
+- What changed: Bet9ja team-total labels like "FC Uta Arad Over/Under" now map to `TT:HOME:{line}:{side}` or `TT:AWAY:...` using the home and away team names as context. The adapter passes the team names from the event. Plain match Over/Under still maps as before.
+- Files touched: `packages/bookmakers/src/bet9ja/{market-map,market-map.test,adapter}.ts`.
+- Verified: new tests for home and away team totals. 18 bookmaker tests pass, typecheck and lint clean.
+- Approved by owner: yes
+
 ### [21 December 2026] Combo markets
 - What changed: The spec engine understands `COMBO:` keys by AND-ing two predicates. Bet9ja combo labels like "Double Chance & Over/Under 1.5" and "Double Chance + Goal/No Goal" now map to combo keys, with the line read from the pick, the market label or the specifier. Combo settlement was added (LOST if any part loses, WON if all win, otherwise PUSH). Analysis falls back to spec probabilities when the standard market derivation returns nothing.
 - Files touched: `packages/engine/src/{specs,settle}.ts` and their tests, `packages/bookmakers/src/bet9ja/market-map{,.test}.ts`, `apps/web/lib/analysis.ts`.

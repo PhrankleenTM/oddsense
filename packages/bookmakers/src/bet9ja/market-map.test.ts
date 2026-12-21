@@ -12,6 +12,18 @@ describe("mapBet9jaMarket", () => {
     expect(mapBet9jaMarket("Double Chance", "1X")).toEqual({ marketKey: "DC:1X", pickKey: "DC:1X" });
   });
 
+  it("maps team totals with team context", () => {
+    const ctx = { homeTeam: "FC Uta Arad", awayTeam: "Universitatea Cluj" };
+    expect(mapBet9jaMarket("FC Uta Arad Over/Under", "Over 1.5", undefined, ctx)).toEqual({
+      marketKey: "TT:HOME:1.5:OVER",
+      pickKey: "TT:HOME:1.5:OVER",
+    });
+    expect(mapBet9jaMarket("Universitatea Cluj Over/Under", "Under 2.5", undefined, ctx)).toEqual({
+      marketKey: "TT:AWAY:2.5:UNDER",
+      pickKey: "TT:AWAY:2.5:UNDER",
+    });
+  });
+
   it("maps combo markets", () => {
     expect(mapBet9jaMarket("Double Chance & Over/Under 1.5", "1X & Over", "total=1.5")).toEqual({
       marketKey: "COMBO:DC:1X|OU:1.5:OVER",
