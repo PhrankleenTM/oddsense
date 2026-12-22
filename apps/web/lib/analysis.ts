@@ -1,6 +1,8 @@
-import { analysisEvents, analyses, fixtures, legAnalyses, leagues, predictionLog, slipLegs, teamRatings, teams } from "@oddsense/db";
+import { analysisEvents, analyses, fixtures, legAnalyses, leagues, predictionLog, slipLegs, slips, teamRatings, teams } from "@oddsense/db";
+import { bet9jaImplied } from "@oddsense/bookmakers";
 import {
   applyContext,
+  blend,
   clampProbability,
   derive1x2,
   deriveHalfTimeMarket,
@@ -40,6 +42,8 @@ export async function runAnalysis(analysisId: string) {
   await db.update(analyses).set({ status: "running", started_at: new Date(), progress: 5 }).where(eq(analyses.id, analysisId));
 
   const legs = await db.select().from(slipLegs).where(eq(slipLegs.slip_id, analysis.slip_id)).orderBy(slipLegs.position);
+  const [slip] = await db.select().from(slips).where(eq(slips.id, analysis.slip_id)).limit(1);
+  const slipBookmaker = slip?.bookmaker ?? null;
 
   for (const step of STEPS.slice(0, 2)) {
     await db.insert(analysisEvents).values({ analysis_id: analysisId, step: step.step, message: step.message, pct: step.pct });
@@ -223,11 +227,22 @@ export async function runAnalysis(analysisId: string) {
               })();
 
       if (market) {
-        const pLeg = clampProbability(market.win + market.push);
+        const pModelLeg = clampProbability(market.win + market.push);
         const minMatches = Math.min(homeRating.matches_used, awayRating.matches_used);
         const grade = minMatches >= 25 ? "A" : minMatches >= 12 ? "B" : "C";
-        const verdict = verdictFor(pLeg, grade);
-        const reason = `${leg.home_raw} vs ${leg.away_raw}: the model rates this pick at ${(pLeg * 100).toFixed(0)}% from this season's results, home or away strength and the scoreline model.`;
+
+        let pMarketExtra: number | null = null;
+        if (slipBookmaker === "bet9ja" && leg.external_event_id) {
+          try {
+            pMarketExtra = await bet9jaImplied(leg.external_event_id, leg.market_key!);
+          } catch {
+            pMarketExtra = null;
+          }
+        }
+
+        const pFinalValue = clampProbability(pMarketExtra !== null ? blend(pModelLeg, pMarketExtra, grade) : pModelLeg);
+        const verdict = verdictFor(pFinalValue, grade);
+        const reason = `${leg.home_raw} vs ${leg.away_raw}: the model rates this pick at ${(pModelLeg * 100).toFixed(0)}%${pMarketExtra !== null ? `, the market at ${(pMarketExtra * 100).toFixed(0)}%` : ""} from this season's results, home or away strength and the scoreline model.`;
 
         await db
           .insert(legAnalyses)
@@ -235,13 +250,14 @@ export async function runAnalysis(analysisId: string) {
             analysis_id: analysisId,
             slip_leg_id: leg.id,
             p_model: market.win.toFixed(5),
-            p_blend: pLeg.toFixed(5),
+            p_market: pMarketExtra !== null ? pMarketExtra.toFixed(5) : undefined,
+            p_blend: pFinalValue.toFixed(5),
             p_win: market.win.toFixed(5),
             p_push: market.push.toFixed(5),
             p_loss: market.loss.toFixed(5),
-            p_final: pLeg.toFixed(5),
-            fair_odds: (1 / pLeg).toFixed(3),
-            value_edge: valueEdge(pLeg, odds).toFixed(4),
+            p_final: pFinalValue.toFixed(5),
+            fair_odds: (1 / pFinalValue).toFixed(3),
+            value_edge: valueEdge(pFinalValue, odds).toFixed(4),
             grade,
             verdict,
             reason,
@@ -250,7 +266,7 @@ export async function runAnalysis(analysisId: string) {
           })
           .onConflictDoNothing();
 
-        perLeg.push({ pFinal: pLeg, odds });
+        perLeg.push({ pFinal: pFinalValue, odds });
 
         if (leg.fixture_id && leg.kickoff_at && leg.kickoff_at > new Date()) {
           await db
@@ -261,7 +277,8 @@ export async function runAnalysis(analysisId: string) {
               pick_key: leg.pick_key ?? leg.market_key!,
               model_version: analysis.model_version,
               p_model: market.win.toFixed(5),
-              p_final: pLeg.toFixed(5),
+              p_market: pMarketExtra !== null ? pMarketExtra.toFixed(5) : undefined,
+              p_final: pFinalValue.toFixed(5),
               grade,
               verdict,
               kickoff_at: leg.kickoff_at,

@@ -152,6 +152,13 @@ Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a
 
 ## 14. Change Log
 
+### [22 December 2026] Bet9ja market baseline
+- What changed: Added `bet9jaImplied`, which loads the full market for an event from Bet9ja's `GetEvent` (cached 5 minutes), de-vigs it with the power method, and returns the probability for the requested selection (1X2, Over/Under, BTTS, Double Chance, Draw No Bet). Analysis now stores that as `p_market` and blends it with the model for Bet9ja slips.
+- Files touched: `packages/bookmakers/src/bet9ja/imply.ts`, `packages/bookmakers/src/index.ts`, `apps/web/lib/analysis.ts`.
+- Verified: for a live event, 1X2 home/draw/away returned 0.6774 / 0.1751 / 0.1475 (summing to 1), Over 2.5 0.7008 and BTTS yes 0.6411. Typecheck and lint pass.
+- Not done yet: Sportybet and BetKing market baselines, and no stored Bet9ja slip currently has a matched, supported leg to show the blend on screen.
+- Approved by owner: yes
+
 ### [22 December 2026] Smarter matching backfill
 - What changed: `espnSlugForLeague` now takes the country into account and refuses to treat a non-English "Premier League" as England's. The backfill fetches per date and league pair with 5 parallel workers, covers up to 14 dates and 12 leagues, and skips non-football legs. The import route passes the country too.
 - Files touched: `packages/football-data/src/espn.ts`, `apps/web/scripts/rematch.ts`, `apps/web/app/api/v1/slips/import/route.ts`.
