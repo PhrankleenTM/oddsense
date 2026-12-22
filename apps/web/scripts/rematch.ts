@@ -1,4 +1,5 @@
 import { config } from "dotenv";
+import type { ProviderFixture } from "@oddsense/football-data";
 
 config({ path: "../../.env.local" });
 
@@ -37,7 +38,7 @@ async function main() {
   console.log(`leagues: ${slugs.join(", ")}`);
 
   const provider = new EspnProvider({ leagueSlugs: slugs });
-  const byDate = new Map();
+  const byDate = new Map<string, ProviderFixture[]>();
   await Promise.all(
     dates.map(async (date) => {
       try {
