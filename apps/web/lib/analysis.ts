@@ -274,7 +274,12 @@ export async function runAnalysis(analysisId: string) {
 
     const pFinal = clampProbability(pMarket);
     const verdict = verdictFor(pFinal, "C");
-    const reason = `The bookmaker's price implies about ${(pFinal * 100).toFixed(0)}% for this pick. Team ratings are not connected yet, so this is a market estimate with margin included.`;
+    const missing = !fixture
+      ? "This game is not matched to a fixture"
+      : !homeRating || !awayRating
+        ? "This league or team has no rating yet"
+        : "This market has no model figure";
+    const reason = `${missing}, so this is only the bookmaker's implied price (${(pFinal * 100).toFixed(0)}%), margin included.`;
 
     await db
       .insert(legAnalyses)

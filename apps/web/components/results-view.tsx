@@ -371,6 +371,9 @@ export function ResultsView({
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
+                    {leg.grade === "C" && (
+                      <span className="text-[10px] font-bold uppercase tracking-[0.04em] text-maybe">Limited</span>
+                    )}
                     <GradeBadge grade={leg.grade} />
                     <span className="font-mono text-sm font-bold tabular">{leg.odds.toFixed(2)}</span>
                   </div>
