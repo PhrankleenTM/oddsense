@@ -152,6 +152,13 @@ Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a
 
 ## 14. Change Log
 
+### [22 December 2026] Smarter matching backfill
+- What changed: `espnSlugForLeague` now takes the country into account and refuses to treat a non-English "Premier League" as England's. The backfill fetches per date and league pair with 5 parallel workers, covers up to 14 dates and 12 leagues, and skips non-football legs. The import route passes the country too.
+- Files touched: `packages/football-data/src/espn.ts`, `apps/web/scripts/rematch.ts`, `apps/web/app/api/v1/slips/import/route.ts`.
+- Verified: a second backfill run matched 7 more of the remaining 24 legs, with no wrong-league matches. Typecheck passes.
+- Not done yet: leagues with no static mapping (Jamaica, Uganda, Azerbaijan, Vietnam, Iran, Algeria and similar) still need a dynamic ESPN league lookup.
+- Approved by owner: yes
+
 ### [22 December 2026] Matching backfill
 - What changed: Added `apps/web/scripts/rematch.ts`, which re-runs fixture matching over stored upcoming unmatched legs using the current rules (aliases, 10 leagues, 7 dates, parallel date fetches) and updates the legs. Run over the database: 24 unmatched upcoming legs, 13 matched.
 - Files touched: `apps/web/scripts/rematch.ts`.

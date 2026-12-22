@@ -45,10 +45,14 @@ export const ESPN_DEFAULT_LEAGUES = [
   "usa.1",
 ];
 
-export function espnSlugForLeague(raw: string | null | undefined): string | null {
+export function espnSlugForLeague(raw: string | null | undefined, country?: string | null): string | null {
   if (!raw) return null;
   const s = raw.toLowerCase();
+  const c = (country ?? "").toLowerCase();
   const has = (...words: string[]) => words.every((w) => s.includes(w));
+
+  const genericPremier = has("premier league") && !has("champions") && !has("scottish") && !has("scotland");
+  if (genericPremier && c && !c.includes("england") && !c.includes("english")) return null;
 
   if (has("champions league")) return "uefa.champions";
   if (has("europa league") && !has("conference")) return "uefa.europa";

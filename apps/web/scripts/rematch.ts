@@ -16,7 +16,7 @@ async function main() {
   const legs = await db
     .select()
     .from(slipLegs)
-    .where(and(isNull(slipLegs.fixture_id), eq(slipLegs.status, "UPCOMING"), sql`${slipLegs.kickoff_at} > now()`))
+    .where(and(isNull(slipLegs.fixture_id), eq(slipLegs.status, "UPCOMING"), eq(slipLegs.sport, "football"), sql`${slipLegs.kickoff_at} > now()`))
     .limit(400);
 
   console.log(`unmatched upcoming legs: ${legs.length}`);
@@ -29,29 +29,39 @@ async function main() {
     .where(eq(teamAliases.status, "approved"));
   const aliases = new Map(aliasRows.map((row) => [row.alias, row.name]));
 
-  const dates = [...new Set(legs.map((l) => l.kickoff_at!.toISOString().slice(0, 10)))].slice(0, 7);
+  const dates = [...new Set(legs.map((l) => l.kickoff_at!.toISOString().slice(0, 10)))].slice(0, 14);
   const slugs = [
-    ...new Set(legs.map((l) => espnSlugForLeague(l.league_raw)).filter((s): s is string => Boolean(s))),
-  ].slice(0, 10);
+    ...new Set(
+      legs.map((l) => espnSlugForLeague(l.league_raw, l.country_raw)).filter((s): s is string => Boolean(s)),
+    ),
+  ].slice(0, 12);
 
   console.log(`dates: ${dates.join(", ")}`);
   console.log(`leagues: ${slugs.join(", ")}`);
 
-  const provider = new EspnProvider({ leagueSlugs: slugs });
-  const byDate = new Map<string, ProviderFixture[]>();
-  await Promise.all(
-    dates.map(async (date) => {
+  const byDateLeague = new Map<string, ProviderFixture[]>();
+  const pairs = [...new Set(dates.flatMap((date) => slugs.map((slug) => `${date}|${slug}`)))];
+  let cursor = 0;
+  async function worker() {
+    while (cursor < pairs.length) {
+      const pair = pairs[cursor++];
+      if (!pair) break;
+      const [date, slug] = pair.split("|");
       try {
-        byDate.set(date, await provider.fixturesByDate(date));
+        const provider = new EspnProvider({ leagueSlugs: [slug!] });
+        byDateLeague.set(pair, await provider.fixturesByDate(date!));
       } catch {
-        byDate.set(date, []);
+        byDateLeague.set(pair, []);
       }
-    }),
-  );
+    }
+  }
+  await Promise.all(Array.from({ length: 5 }, worker));
 
   let matched = 0;
   for (const leg of legs) {
-    const candidates = byDate.get(leg.kickoff_at!.toISOString().slice(0, 10)) ?? [];
+    const date = leg.kickoff_at!.toISOString().slice(0, 10);
+    const slug = espnSlugForLeague(leg.league_raw, leg.country_raw);
+    const candidates = slug ? byDateLeague.get(`${date}|${slug}`) ?? [] : [];
     if (candidates.length === 0) continue;
 
     const match = matchFixture(

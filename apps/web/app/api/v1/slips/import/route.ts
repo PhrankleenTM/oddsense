@@ -144,7 +144,7 @@ export async function POST(request: Request) {
     const slugs = [
       ...new Set(
         upcoming
-          .map((l) => espnSlugForLeague(l.league_raw))
+          .map((l) => espnSlugForLeague(l.league_raw, l.country_raw))
           .filter((s): s is string => Boolean(s)),
       ),
     ].slice(0, 10);
