@@ -152,6 +152,12 @@ Email is sent through Gmail SMTP (`SMTP_USER` and `SMTP_PASS`), with Resend as a
 
 ## 14. Change Log
 
+### [22 December 2026] Matching backfill
+- What changed: Added `apps/web/scripts/rematch.ts`, which re-runs fixture matching over stored upcoming unmatched legs using the current rules (aliases, 10 leagues, 7 dates, parallel date fetches) and updates the legs. Run over the database: 24 unmatched upcoming legs, 13 matched.
+- Files touched: `apps/web/scripts/rematch.ts`.
+- Verified: `matched 13 of 24`. Older legs whose kickoff has passed are left alone, which is correct.
+- Approved by owner: yes
+
 ### [21 December 2026] Streaming analysis progress
 - What changed: `POST /api/v1/slips/:id/analyze` now creates the analysis, returns 202 with the analysis id and stream URL, and runs the work in Next's `after()` so it continues after the response. The Analyse button subscribes to the SSE stream and shows a live progress bar with the current step, then navigates to the results on complete.
 - Files touched: `apps/web/app/api/v1/slips/[id]/analyze/route.ts`, `apps/web/components/analyse-button.tsx`.
