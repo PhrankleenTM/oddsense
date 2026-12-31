@@ -13,7 +13,6 @@
 import { bet9jaImplied } from "@oddsense/bookmakers";
 import {
   applyContext,
-  clampProbability,
   derive1x2,
   deriveHalfTimeMarket,
   deriveMarket,
