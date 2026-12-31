@@ -1,4 +1,4 @@
-import { trackedLegs, trackedSlips } from "@oddsense/db";
+﻿import { trackedLegs, trackedSlips } from "@oddsense/db";
 import { eq } from "drizzle-orm";
 import { getDb } from "./db";
 
@@ -16,24 +16,50 @@ export async function userStats(userId: string) {
     .where(eq(trackedSlips.user_id, userId));
 
   const legs = rows.map((r) => r.leg);
-  const settled = legs.filter((l) => l.outcome === "WON" || l.outcome === "LOST");
+
+  const settled = legs.filter(
+    (l) =>
+      l.outcome === "WON" ||
+      l.outcome === "HALF_WON" ||
+      l.outcome === "PUSH" ||
+      l.outcome === "HALF_LOST" ||
+      l.outcome === "LOST",
+  );
+
   const wins = settled.filter((l) => l.outcome === "WON").length;
 
   const byBand = bands.map((band) => {
-    const inside = settled.filter((l) => l.p_final !== null && Number(l.p_final) >= band.min && Number(l.p_final) < band.max);
+    const inside = settled.filter(
+      (l) =>
+        l.p_final !== null &&
+        Number(l.p_final) >= band.min &&
+        Number(l.p_final) < band.max,
+    );
+
     return {
       label: band.label,
       n: inside.length,
-      hitRate: inside.length ? inside.filter((l) => l.outcome === "WON").length / inside.length : null,
-      predicted: inside.length ? inside.reduce((acc, l) => acc + Number(l.p_final), 0) / inside.length : null,
+      hitRate: inside.length
+        ? inside.filter((l) => l.outcome === "WON").length / inside.length
+        : null,
+      predicted: inside.length
+        ? inside.reduce((acc, l) => acc + Number(l.p_final), 0) / inside.length
+        : null,
     };
   });
 
-  const ordered = [...settled].sort((a, b) => (a.settled_at?.getTime() ?? 0) - (b.settled_at?.getTime() ?? 0));
+  const ordered = [...settled].sort(
+    (a, b) =>
+      (a.settled_at?.getTime() ?? 0) -
+      (b.settled_at?.getTime() ?? 0),
+  );
+
   let streakType: string | null = null;
   let streak = 0;
+
   for (let i = ordered.length - 1; i >= 0; i--) {
     const outcome = ordered[i]!.outcome;
+
     if (streakType === null) {
       streakType = outcome;
       streak = 1;

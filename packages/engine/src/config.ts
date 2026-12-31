@@ -21,4 +21,14 @@ export const defaultConfig = {
   maxProbability: 0.98,
 } as const;
 
-export type EngineConfig = typeof defaultConfig;
+type Widen<T> =
+  T extends number
+    ? number
+    : T extends readonly [number, number]
+      ? readonly [number, number]
+      : T;
+
+export type EngineConfig = {
+  readonly [K in keyof typeof defaultConfig]:
+    Widen<(typeof defaultConfig)[K]>;
+};

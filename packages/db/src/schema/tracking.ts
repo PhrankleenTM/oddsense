@@ -1,4 +1,4 @@
-import {
+﻿import {
   date,
   index,
   integer,
@@ -52,6 +52,10 @@ export const trackedLegs = pgTable(
     pick_label: text("pick_label").notNull(),
     odds: numeric("odds", { precision: 10, scale: 3 }).notNull(),
     p_final: numeric("p_final", { precision: 6, scale: 5 }),
+    p_half_win: numeric("p_half_win", { precision: 6, scale: 5 }),
+    p_push: numeric("p_push", { precision: 6, scale: 5 }),
+    p_half_loss: numeric("p_half_loss", { precision: 6, scale: 5 }),
+    p_loss: numeric("p_loss", { precision: 6, scale: 5 }),
     outcome: legOutcome("outcome").notNull().default("PENDING"),
     settled_at: timestamp("settled_at", { withTimezone: true }),
   },
@@ -74,6 +78,10 @@ export const predictionLog = pgTable(
     p_model: numeric("p_model", { precision: 6, scale: 5 }),
     p_market: numeric("p_market", { precision: 6, scale: 5 }),
     p_final: numeric("p_final", { precision: 6, scale: 5 }).notNull(),
+    p_half_win: numeric("p_half_win", { precision: 6, scale: 5 }),
+    p_push: numeric("p_push", { precision: 6, scale: 5 }),
+    p_half_loss: numeric("p_half_loss", { precision: 6, scale: 5 }),
+    p_loss: numeric("p_loss", { precision: 6, scale: 5 }),
     grade: gradeEnum("grade").notNull(),
     verdict: verdictEnum("verdict").notNull(),
     predicted_at: timestamp("predicted_at", { withTimezone: true }).notNull().defaultNow(),

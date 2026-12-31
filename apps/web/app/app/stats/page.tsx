@@ -1,7 +1,19 @@
-import { ChartLine } from "lucide-react";
+﻿import { ChartLine } from "lucide-react";
 import Link from "next/link";
 import { requireSession } from "@/lib/session";
 import { userStats } from "@/lib/stats";
+
+function formatOutcome(value: string | null) {
+  const labels: Record<string, string> = {
+    WON: "won",
+    HALF_WON: "half-won",
+    PUSH: "push",
+    HALF_LOST: "half-lost",
+    LOST: "lost",
+  };
+
+  return value ? labels[value] ?? value.toLowerCase().replaceAll("_", "-") : "-";
+}
 
 export default async function StatsPage() {
   const session = await requireSession();
@@ -32,7 +44,12 @@ export default async function StatsPage() {
               { label: "Legs tracked", value: stats.totalLegs },
               { label: "Settled", value: stats.settled },
               { label: "Hit rate", value: stats.hitRate !== null ? `${(stats.hitRate * 100).toFixed(1)}%` : "-" },
-              { label: "Streak", value: stats.streak.type ? `${stats.streak.count} ${stats.streak.type === "WON" ? "won" : "lost"}` : "-" },
+              {
+                label: "Streak",
+                value: stats.streak.type
+                  ? `${stats.streak.count} ${formatOutcome(stats.streak.type)}`
+                  : "-",
+              },
             ].map((box) => (
               <div key={box.label} className="rounded-lg border border-line bg-surface p-4">
                 <p className="text-xs uppercase tracking-[0.04em] text-muted">{box.label}</p>
@@ -43,7 +60,9 @@ export default async function StatsPage() {
 
           <section className="rounded-lg border border-line bg-surface p-5">
             <h2 className="font-display text-lg font-semibold">Calibration by probability band</h2>
-            <p className="mt-1 text-xs text-muted">Predicted is the model's average, observed is what actually happened.</p>
+            <p className="mt-1 text-xs text-muted">
+              Predicted is the model's average full-win probability; observed is the actual full-win rate.
+            </p>
             <table className="mt-3 w-full text-left text-sm">
               <thead className="text-xs uppercase tracking-[0.04em] text-muted">
                 <tr>
@@ -58,8 +77,12 @@ export default async function StatsPage() {
                   <tr key={band.label}>
                     <td className="py-2 font-medium">{band.label}</td>
                     <td className="py-2 font-mono tabular">{band.n}</td>
-                    <td className="py-2 font-mono tabular text-muted">{band.predicted !== null ? `${(band.predicted * 100).toFixed(0)}%` : "-"}</td>
-                    <td className="py-2 font-mono tabular">{band.hitRate !== null ? `${(band.hitRate * 100).toFixed(0)}%` : "-"}</td>
+                    <td className="py-2 font-mono tabular text-muted">
+                      {band.predicted !== null ? `${(band.predicted * 100).toFixed(0)}%` : "-"}
+                    </td>
+                    <td className="py-2 font-mono tabular">
+                      {band.hitRate !== null ? `${(band.hitRate * 100).toFixed(0)}%` : "-"}
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -1,4 +1,4 @@
-import {
+﻿import {
   bigserial,
   boolean,
   index,
@@ -176,7 +176,9 @@ export const legAnalyses = pgTable(
     p_market: numeric("p_market", { precision: 6, scale: 5 }),
     p_blend: numeric("p_blend", { precision: 6, scale: 5 }),
     p_win: numeric("p_win", { precision: 6, scale: 5 }),
+    p_half_win: numeric("p_half_win", { precision: 6, scale: 5 }),
     p_push: numeric("p_push", { precision: 6, scale: 5 }),
+    p_half_loss: numeric("p_half_loss", { precision: 6, scale: 5 }),
     p_loss: numeric("p_loss", { precision: 6, scale: 5 }),
     llm_adjustment: numeric("llm_adjustment", { precision: 5, scale: 4 }).notNull().default("0"),
     p_final: numeric("p_final", { precision: 6, scale: 5 }),
